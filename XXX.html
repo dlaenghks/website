@@ -1154,7 +1154,7 @@
 #column-view .cl-files{display:grid;grid-template-columns:minmax(220px,30%) minmax(0,1fr);gap:14px}#column-view .cl-browser{max-height:390px;min-height:240px;overflow:auto;border:1px solid #e2e8f0;border-radius:5px;margin-top:10px}#column-view .cl-file-row{display:flex;justify-content:space-between;gap:8px;width:100%;border:0;border-radius:0;border-bottom:1px solid #edf2f7;padding:11px;text-align:left;overflow-wrap:anywhere;user-select:none}#column-view .cl-file-row[aria-selected=true]{background:#dceeff;color:#12548a}#column-view .cl-file-row:focus-visible{outline:2px solid #3498db;outline-offset:-2px}#column-view .cl-file-size{white-space:nowrap;color:#94a3b8;font-size:11px}#column-view .cl-path{overflow-wrap:anywhere;line-height:1.7;margin:8px 0;font-weight:600}#column-view textarea{display:block;resize:vertical;width:100%;min-height:280px;border:1px solid #cbd5e1;border-radius:5px;padding:12px;line-height:1.6;font-family:Consolas,'Malgun Gothic',monospace;font-size:13px;margin:10px 0;background:#fff}
 #column-view [hidden],.column-dialog [hidden]{display:none!important}#column-view .cl-tools{position:relative}#column-view .cl-tools-menu{position:absolute;top:calc(100% + 5px);right:0;z-index:35;background:#fff;border:1px solid #cbd5e1;border-radius:7px;box-shadow:0 8px 24px #17314d20;min-width:160px;padding:5px}#column-view .cl-tools-menu button{display:block;width:100%;text-align:left;border:0;padding:10px}#column-view .cl-tools-menu button:hover{background:#eef6ff}#column-view .cl-danger{color:#b42332;border-color:#e8b7bd}#column-view .cl-selection{justify-content:space-between;margin-top:9px}
 #column-view .cl-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:12px}#column-view .cl-form label{display:flex;flex-direction:column;align-items:stretch;gap:6px}#column-view progress{width:100%;height:15px;margin:12px 0 8px}#column-view pre{background:#f7f9fc;border:1px solid #e2e8f0;border-radius:5px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:260px;overflow:auto;padding:12px;min-height:76px;font:12px/1.7 Consolas,'Malgun Gothic',monospace}
-.column-dialog{border:1px solid #cbd5e1;border-radius:10px;padding:22px;width:min(650px,92vw);max-height:88vh;overflow:auto;color:#334155;font:13px 'Malgun Gothic',sans-serif}.column-dialog::backdrop{background:#172b4d66}.column-dialog h3{margin:0 0 16px}.column-dialog .cl-field{display:grid;grid-template-columns:125px 1fr;gap:12px;align-items:center;margin:10px 0}.column-dialog .cl-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}.column-dialog .cl-error{white-space:pre-wrap;color:#b91c1c}
+.column-dialog{border:1px solid #cbd5e1;border-radius:10px;padding:22px;width:min(650px,92vw);max-height:88vh;overflow:auto;color:#334155;font:13px 'Malgun Gothic',sans-serif}.column-dialog::backdrop{background:#172b4d66}.column-dialog h3{margin:0 0 16px}.column-dialog .cl-field{display:grid;grid-template-columns:125px 1fr;gap:12px;align-items:center;margin:10px 0}.column-dialog .cl-import-urls{box-sizing:border-box;display:block;width:100%;margin-top:8px;padding:8px;border:1px solid #cbd5e1;border-radius:5px;resize:vertical;font:inherit}.column-dialog .cl-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}.column-dialog .cl-error{white-space:pre-wrap;color:#b91c1c}
 @media(max-width:800px){#column-view .cl-files{grid-template-columns:1fr}#column-view .cl-form{grid-template-columns:1fr 1fr}#column-view .cl-folder-grid{gap:6px}#column-view .cl-folder{padding:12px}#column-view .cl-folder[aria-pressed=true]{padding:11px}#column-view .cl-folder strong{font-size:14px}.column-dialog .cl-field{grid-template-columns:1fr;gap:4px}#column-view .cl-line input.cl-grow{width:100%}}
 </style>
 <section id="column-view" aria-label="홈페이지 칼럼 게시판">
@@ -1170,7 +1170,7 @@
   <button type="button" class="cl-folder" data-cl-folder="업체 정보" aria-pressed="false"><strong>업체 정보</strong><span>업체별 프롬프트 · 첨부 이미지</span></button>
   <button type="button" class="cl-folder" data-cl-folder="재작성 결과" aria-pressed="false"><strong>재작성 결과</strong><span>작성된 HTML · 이미지완료 글</span></button>
  </div>
- <div class="cl-panel"><div class="cl-line"><h3 style="margin:0">파일 관리</h3><button id="cl-up" type="button">상위 폴더</button><button id="cl-refresh-files" type="button">새로고침</button><div id="cl-tools" class="cl-tools"><button id="cl-more" type="button" aria-haspopup="menu" aria-controls="cl-more-menu" aria-expanded="false">추가 기능 ▾</button><div id="cl-more-menu" class="cl-tools-menu" role="menu" hidden><button id="cl-new-file" role="menuitem" type="button" data-cl-idle>새 파일</button><button id="cl-new-folder" role="menuitem" type="button" data-cl-idle>새 폴더</button><button id="cl-new-company" role="menuitem" type="button" data-cl-idle>업체 추가</button><button id="cl-open-folder" role="menuitem" type="button">탐색기로 열기</button></div></div></div>
+ <div class="cl-panel"><div class="cl-line"><h3 style="margin:0">파일 관리</h3><button id="cl-up" type="button">상위 폴더</button><button id="cl-refresh-files" type="button">새로고침</button><div id="cl-tools" class="cl-tools"><button id="cl-more" type="button" aria-haspopup="menu" aria-controls="cl-more-menu" aria-expanded="false">추가 기능 ▾</button><div id="cl-more-menu" class="cl-tools-menu" role="menu" hidden><button id="cl-new-file" role="menuitem" type="button" data-cl-idle>새 파일</button><button id="cl-new-folder" role="menuitem" type="button" data-cl-idle>새 폴더</button><button id="cl-import-blogs" role="menuitem" type="button" data-cl-idle>글 추가</button><button id="cl-new-company" role="menuitem" type="button" data-cl-idle>업체 추가</button><button id="cl-open-folder" role="menuitem" type="button">탐색기로 열기</button></div></div></div>
   <div id="cl-path" class="cl-path">재작성 글</div>
   <div class="cl-line cl-selection"><span class="cl-note">클릭: 선택 · Shift+클릭: 범위 선택 · Ctrl+클릭: 추가 선택 · 폴더: 두 번 클릭하여 열기</span><div class="cl-line"><span id="cl-selected-count" class="cl-note">0개 선택</span><button id="cl-delete-selected" type="button" class="cl-danger" disabled>선택 삭제</button></div></div>
   <div class="cl-files"><div id="cl-file-list" class="cl-browser" role="listbox" aria-multiselectable="true" aria-label="파일·폴더 목록"><p class="cl-note" style="padding:12px">연결 후 파일 목록이 표시됩니다.</p></div><div>
@@ -1184,8 +1184,6 @@
    <label>작업 단계<select id="cl-stage" data-cl-idle><option value="text">1단계 · 글 재작성</option><option value="images">2단계 · 이미지 첨부</option><option value="both">1+2단계 · 재작성 후 이미지 첨부</option><option value="upload">3단계 · 게시판 업로드</option><option value="all">1~3단계 · 전체 실행</option><option value="verify">등록 결과 재확인 (재등록 없음)</option></select></label>
    <label>글당 제한 시간(초)<input id="cl-timeout" type="number" min="30" max="7200" value="1200" data-cl-idle></label>
    <label>모델 (빈칸: 기존 기본값)<input id="cl-model" type="text" data-cl-idle></label>
-   <label>인증 경로 (선택)<input id="cl-codex" type="text" placeholder="자동 검색" data-cl-idle></label>
-   <label>게시판 비밀번호 (업로드 시)<input id="cl-password" type="password" autocomplete="off" placeholder="Windows에 저장했다면 생략" data-cl-idle></label>
   </div>
   <p id="cl-company-info" class="cl-note">업체 정보/{업체명}/프롬프트.txt · 첨부용 이미지.txt 자동 연결</p>
   <label class="cl-note" style="margin-bottom:7px"><input id="cl-delete-source" type="checkbox" data-cl-idle>재작성 후 글 삭제 (1단계)</label>
@@ -1197,6 +1195,16 @@
  </div>
 </section>
 <dialog id="cl-create-dialog" class="column-dialog"><form id="cl-create-form"><h3 id="cl-create-title">새 파일</h3><label class="cl-field">이름<input id="cl-create-name" required maxlength="140" autocomplete="off"></label><label id="cl-extension-field" class="cl-field">확장자<select id="cl-create-extension" aria-label="새 파일 확장자"><option value=".txt" selected>.txt (텍스트)</option><option value=".html">.html (HTML)</option><option value=".json">.json (JSON)</option><option value=".md">.md (Markdown)</option></select></label><p id="cl-create-hint" class="cl-note"></p><p id="cl-create-error" class="cl-error" role="alert"></p><div class="cl-actions"><button id="cl-create-cancel" type="button">취소</button><button class="cl-primary" type="submit">만들기</button></div></form></dialog>
+<dialog id="cl-import-dialog" class="column-dialog" aria-labelledby="cl-import-title">
+ <form id="cl-import-form">
+  <h3 id="cl-import-title">글 추가</h3>
+  <label for="cl-import-urls">네이버 블로그 글 주소</label>
+  <textarea id="cl-import-urls" class="cl-import-urls" rows="7" required spellcheck="false" autofocus aria-describedby="cl-import-hint"></textarea>
+  <p id="cl-import-hint" class="cl-note">한 줄에 주소 하나씩 입력하세요. 가져온 글은 재작성 글 폴더에 번호순으로 저장됩니다.</p>
+  <p id="cl-import-error" class="cl-error" role="alert"></p>
+  <div class="cl-actions"><button id="cl-import-cancel" type="button">취소</button><button id="cl-import-submit" class="cl-primary" type="submit">가져오기</button></div>
+ </form>
+</dialog>
 <dialog id="cl-delete-dialog" class="column-dialog"><form id="cl-delete-form"><h3>선택한 파일·폴더 삭제</h3><p id="cl-delete-summary"></p><ul id="cl-delete-list" style="max-height:220px;overflow:auto;overflow-wrap:anywhere;line-height:1.8"></ul><p class="cl-note">폴더는 안의 파일과 함께 삭제됩니다. 삭제한 항목은 작업 폴더의 .삭제보관에 보관합니다.</p><p id="cl-delete-error" class="cl-error" role="alert"></p><div class="cl-actions"><button id="cl-delete-cancel" type="button">취소</button><button id="cl-delete-confirm" class="cl-primary" type="submit">삭제</button></div></form></dialog>
 <dialog id="cl-site-dialog" class="column-dialog"><form id="cl-site-form"><h3>업체별 게시판 설정 · <span id="cl-site-company"></span></h3>
  <label class="cl-field">홈페이지 주소<input name="site_url" type="url" required></label><label class="cl-field">게시판 주소<input name="board_url" type="url" required></label><label class="cl-field">게시판 ID<input name="board_id" placeholder="bo_table에서 자동 추출"></label><label class="cl-field">로그인 주소<input name="login_url" type="url" placeholder="비워두면 기본 경로"></label><label class="cl-field">로그인 ID<input name="username" value="admin" required></label><label class="cl-field">글 분류<input name="category"></label><label class="cl-field">문자 인코딩<select name="encoding"><option value="utf-8">UTF-8</option><option value="cp949">CP949</option><option value="euc-kr">EUC-KR</option></select></label><label class="cl-field">등록 간격(초)<input name="delay_seconds" type="number" min="0" max="300" step="0.1" value="3"></label><label class="cl-field">비밀번호<input id="cl-site-password" type="password" autocomplete="off"></label><label><input id="cl-remember" type="checkbox">Windows 자격 증명에 비밀번호 저장</label>
@@ -4000,10 +4008,10 @@ const columnUI = (() => {
  }
  function clearAdmin() {
   adminValidated = false; adminToken = null; adminTicket = ''; connected = false; generation++; clearTimeout(timer); launchAttempt++;
-  $('password').value = ''; $('site-password').value = ''; $('root').value = 'C:\\홈페이지 HTML 글';
+  $('site-password').value = ''; $('root').value = 'C:\\홈페이지 HTML 글';
   clearEditor(); selected.clear(); items = []; state = null;
   $('file-list').replaceChildren(); $('log').textContent = ''; $('company').replaceChildren(new Option('업체를 선택하세요','')); $('job-status').textContent = '관리자 로그인 필요';
-  for (const id of ['site-dialog','create-dialog','delete-dialog']) if ($(id).open) $(id).close();
+  for (const id of ['site-dialog','create-dialog','delete-dialog','import-dialog']) if ($(id).open) $(id).close();
   refreshButtons();
  }
  async function authorizeLocal() {
@@ -4045,7 +4053,7 @@ const columnUI = (() => {
   } finally { clearTimeout(timeout); }
  }
  async function perform(fn) { if (pending) return; pending = true; refreshButtons(); try { await fn(); } catch(e) { message(e.message, true); } finally { pending = false; refreshButtons(); } }
- function options() { return {company:$('company').value, stage:$('stage').value, model:$('model').value.trim(), codex:$('codex').value.trim(), timeout:Number($('timeout').value), force:$('force').checked, delete_source:$('delete-source').checked, delete_published:$('delete-published').checked}; }
+ function options() { return {company:$('company').value, stage:$('stage').value, model:$('model').value.trim(), timeout:Number($('timeout').value), force:$('force').checked, delete_source:$('delete-source').checked, delete_published:$('delete-published').checked}; }
  function companyInfo() { $('company-info').textContent = $('company').value ? '업체 정보/' + $('company').value + '/프롬프트.txt · 첨부용 이미지.txt 자동 연결' : '작업할 업체를 선택하세요. 업체가 없다면 ‘업체 추가’를 누르세요.'; }
  function applyState(value, reset = false) {
   state = value;
@@ -4054,7 +4062,7 @@ const columnUI = (() => {
    const company = $('company').value || value.options.company;
    $('company').replaceChildren(new Option('업체를 선택하세요', ''), ...value.companies.map(c => new Option(c,c)));
    $('company').value = value.companies.includes(company) ? company : '';
-   for (const name of ['model','codex','timeout','stage']) $(name).value = value.options[name];
+   for (const name of ['model','timeout','stage']) $(name).value = value.options[name];
    $('delete-source').checked = Boolean(value.options.delete_source);
    $('delete-published').checked = Boolean(value.options.delete_published);
    companyInfo();
@@ -4070,7 +4078,14 @@ const columnUI = (() => {
  async function poll() {
   if (!active || !connected || !dashboardAccess.isUnlocked()) return;
   const ticket = generation;
-  try { const next = await api('state'); if (ticket === generation) applyState(next); }
+  try {
+   const next = await api('state');
+   if (ticket === generation) {
+    const importFinished = state?.job.kind === 'blog_import' && state.job.running && !next.job.running;
+    applyState(next);
+    if (importFinished && path === '재작성 글') await list(path);
+   }
+  }
   catch(e) { if (ticket === generation) { connected = false; refreshButtons(); message(e.message, true); } }
   schedulePoll();
  }
@@ -4204,6 +4219,35 @@ const columnUI = (() => {
    await list(path); $('create-dialog').close(); message('생성했습니다.');
   } catch(e) { $('create-error').textContent = e.message; } finally { pending = false; submit.disabled = false; refreshButtons(); }
  };
+ $('import-blogs').onclick = () => {
+  closeMore();
+  $('import-form').reset();
+  $('import-error').textContent = '';
+  $('import-dialog').showModal();
+ };
+ $('import-cancel').onclick = () => $('import-dialog').close();
+ $('import-dialog').addEventListener('cancel', event => { if (pending) event.preventDefault(); });
+ $('import-form').onsubmit = async event => {
+  event.preventDefault();
+  if (pending) return;
+  const urls = $('import-urls').value.trim();
+  if (!urls) { $('import-error').textContent = '가져올 글 주소를 입력하세요.'; return; }
+  pending = true;
+  $('import-error').textContent = '';
+  $('import-submit').disabled = $('import-cancel').disabled = true;
+  refreshButtons();
+  try {
+   applyState(await api('import_blog_posts',{urls}));
+   $('import-dialog').close();
+   schedulePoll();
+  } catch(e) {
+   $('import-error').textContent = e.message;
+  } finally {
+   pending = false;
+   $('import-submit').disabled = $('import-cancel').disabled = false;
+   refreshButtons();
+  }
+ };
  function showDelete() {
   if (!connected || pending || state?.job.running || !selected.size) return;
   deletePaths = [...selected];
@@ -4234,7 +4278,7 @@ const columnUI = (() => {
   if (dirty) throw new Error('편집 중인 파일을 먼저 저장한 뒤 작업을 시작하세요.');
   const settings = options();
   if (mode === 'run' && ['upload','all'].includes(settings.stage) && !confirm('선택한 업체의 홈페이지 게시판에 실제 글을 등록합니다. 진행할까요?')) return;
-  const next = await api('start',{mode,options:settings,password:$('password').value}); $('password').value = ''; applyState(next); message(mode === 'preview' ? '업로드 대상을 확인합니다. 게시글은 등록하지 않습니다.' : '작업을 시작했습니다.'); schedulePoll();
+  const next = await api('start',{mode,options:settings}); applyState(next); message(mode === 'preview' ? '업로드 대상을 확인합니다. 게시글은 등록하지 않습니다.' : '작업을 시작했습니다.'); schedulePoll();
  }
  $('start').onclick = () => perform(() => start('run')); $('preview').onclick = () => perform(() => start('preview'));
  $('stop').onclick = () => perform(async () => { applyState(await api('stop')); message('중지를 요청했습니다. 현재 요청을 정리하는 동안 기다려 주세요.'); schedulePoll(); });
@@ -4252,13 +4296,13 @@ const columnUI = (() => {
  async function saveSite() { return api('site_save',{company:siteCompany,site:siteValues(),password:$('site-password').value,remember:$('remember').checked}); }
  async function siteAction(fn) { if (pending) return; pending = true; refreshButtons(); $('site-dialog').querySelectorAll('button').forEach(b => b.disabled = true); try { await fn(); } catch(e) { $('site-error').textContent = e.message; } finally { pending = false; $('site-dialog').querySelectorAll('button').forEach(b => b.disabled = false); refreshButtons(); } }
  $('site-form').onsubmit = e => { e.preventDefault(); siteAction(async () => { await saveSite(); clearSitePassword(); $('site-error').textContent = '설정을 저장했습니다.'; }); };
- $('site-test').onclick = () => siteAction(async () => { if (!$('site-form').reportValidity()) return; await saveSite(); const next = await api('start',{mode:'connection',options:{...options(),company:siteCompany},password:$('site-password').value || $('password').value}); applyState(next); clearSitePassword(); $('site-dialog').close(); message('연결 점검을 시작했습니다. 진행 내용은 작업 로그에 표시됩니다.'); schedulePoll(); });
+ $('site-test').onclick = () => siteAction(async () => { if (!$('site-form').reportValidity()) return; await saveSite(); const next = await api('start',{mode:'connection',options:{...options(),company:siteCompany},password:$('site-password').value}); applyState(next); clearSitePassword(); $('site-dialog').close(); message('연결 점검을 시작했습니다. 진행 내용은 작업 로그에 표시됩니다.'); schedulePoll(); });
  $('delete-secret').onclick = () => siteAction(async () => { if (!confirm('이 업체의 Windows 자격 증명에 저장된 비밀번호를 삭제할까요?')) return; await api('secret_delete',{company:siteCompany,site:siteValues()}); clearSitePassword(); $('site-error').textContent = '저장된 비밀번호를 삭제했습니다.'; });
  window.addEventListener('beforeunload',e => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
  refreshButtons();
  return {
   show() { active = true; root.style.display = 'block'; checkAdmin(); },
-  hide() { active = false; root.style.display = 'none'; clearTimeout(timer); closeMore(); for (const name of ['site-dialog','create-dialog','delete-dialog']) if ($(name).open) $(name).close(); },
+  hide() { active = false; root.style.display = 'none'; clearTimeout(timer); closeMore(); for (const name of ['site-dialog','create-dialog','delete-dialog','import-dialog']) if ($(name).open) $(name).close(); },
   refresh() { if (!adminValidated) return checkAdmin(); return perform(async () => { if (!connected) await connect(); else { applyState(await api('state'),true); if (state.exists) await list(path); } }); },
   isActive:() => active
  };
