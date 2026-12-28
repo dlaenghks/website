@@ -8,6 +8,19 @@
     <style>
         /* [기존 스타일 유지] */
         body { font-family: 'Malgun Gothic', sans-serif; margin: 0; display: flex; height: 100dvh; color: #333; overflow: hidden; background-color: #f5f6fa; }
+        body[data-dashboard-locked] > :not(#dashboard-login) { display: none !important; }
+        #dashboard-login { position: fixed; inset: 0; box-sizing: border-box; width: min(430px, calc(100% - 32px)); max-height: calc(100dvh - 32px); padding: 28px; border: 1px solid #dce4ec; border-radius: 12px; background: #fff; color: #2c3e50; }
+        #dashboard-login::backdrop { background: #f5f6fa; }
+        #dashboard-login h1 { margin: 0 0 12px; font-size: 22px; }
+        #dashboard-login p, #dashboard-login summary { font-size: 14px; line-height: 1.6; }
+        #dashboard-login fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+        #dashboard-login label { display: block; margin: 0 0 6px; font-size: 14px; font-weight: 600; }
+        #dashboard-login input, #dashboard-login button { box-sizing: border-box; width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font: inherit; }
+        #dashboard-login input { margin-bottom: 12px; }
+        #dashboard-login summary { margin-bottom: 10px; cursor: pointer; }
+        #dashboard-login button { margin-top: 4px; border-color: #237cb4; background: #237cb4; color: #fff; font-weight: 600; cursor: pointer; }
+        #dashboard-login button:disabled { opacity: .65; cursor: wait; }
+        #dashboard-login-error { color: #ad2838; white-space: pre-line; }
         .sidebar { width: 240px; background-color: #fff; border-right: 1px solid #ddd; display: flex; flex-direction: column; flex-shrink: 0; user-select: none; overflow-y: auto; transition: 0.3s; }
         .sidebar::-webkit-scrollbar { width: 5px; }
         .sidebar::-webkit-scrollbar-thumb { background-color: #ccc; border-radius: 10px; }
@@ -519,10 +532,6 @@
 #place-ads-view button.pa-primary{background:#3498db;border-color:#3498db;color:white}
 #place-ads-view input{font:inherit;font-size:14px;border:1px solid #dbe3ec;border-radius:6px;padding:11px 13px;background:white;min-width:0}
 #place-ads-view input:focus{outline:2px solid #3498db40;border-color:#3498db}
-#place-ads-view .pa-login{max-width:430px;margin:45px auto;background:white;border:1px solid #e2e8f0;border-radius:12px;padding:30px}
-#place-ads-view .pa-login h3{margin:0 0 12px;color:#2c3e50;font-size:21px}
-#place-ads-view .pa-login p{color:#64748b;font-size:13px;line-height:1.7}
-#place-ads-view .pa-login input,#place-ads-view .pa-login button{width:100%;margin-top:12px}
 #place-ads-view .pa-top{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap;margin-bottom:15px}
 #place-ads-view .pa-top p{font-size:12px;color:#64748b;margin:0}
 #place-ads-view .pa-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
@@ -620,7 +629,7 @@
 #place-ads-view .pa-batch-results p{margin:5px 0;overflow-wrap:anywhere}
 #place-ads-view .pa-batch-results .pa-skipped{color:#926319}
 @media(max-width:1320px){#pa-list{grid-template-columns:1fr}#place-ads-view .pa-stat strong{font-size:21px}}
-@media(max-width:700px){#place-ads-view .pa-stats{grid-template-columns:repeat(2,minmax(0,1fr))}#place-ads-view .pa-toolbar input{max-width:none}#place-ads-view .pa-stat{padding:14px}#place-ads-view .pa-login{margin:20px auto;padding:24px}#place-ads-view .pa-amount{font-size:20px}#place-ads-view .pa-top .pa-actions{width:100%}}
+@media(max-width:700px){#place-ads-view .pa-stats{grid-template-columns:repeat(2,minmax(0,1fr))}#place-ads-view .pa-toolbar input{max-width:none}#place-ads-view .pa-stat{padding:14px}#place-ads-view .pa-amount{font-size:20px}#place-ads-view .pa-top .pa-actions{width:100%}}
 @media(max-width:700px){#place-ads-view .pa-performance-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#place-ads-view .pa-company-panel{padding:16px}#place-ads-view .pa-performance-stat{padding:12px}#place-ads-view .pa-performance-stat strong{font-size:18px}}
 #place-ads-view .pa-feedback textarea{display:block;width:100%;box-sizing:border-box;min-height:110px;margin:10px 0;padding:12px;border:1px solid #cbd5e1;border-radius:9px;resize:vertical;font:inherit;line-height:1.7;color:#17283b;background:white}
 #place-ads-view .pa-feedback-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}#place-ads-view .pa-feedback-used{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;color:#52657a;margin:12px 0 0}#place-ads-view .pa-feedback label{font-size:14px}#place-ads-view .pa-feedback-meta{font-size:12px;color:#64748b}
@@ -651,12 +660,6 @@
 #place-schedule-view * { box-sizing:border-box; }
 #place-schedule-view [hidden] { display:none !important; }
 .ps-sidebar-hint { font-size:12px;padding:8px 15px 8px 30px;color:#888; }
-#ps-login { padding:0;border:0;background:transparent; }
-#ps-login-form { max-width:430px;margin:45px auto;background:white;border:1px solid #e2e8f0;border-radius:12px;padding:30px; }
-#ps-login-form h3 { margin:0 0 12px;color:#2c3e50;font-size:21px; }
-#ps-login-form p { color:#64748b;font-size:13px;line-height:1.7; }
-#ps-login-form input,#ps-login-form button { width:100%;margin-top:12px; }
-@media(max-width:700px) { #ps-login-form { margin:20px auto;padding:24px; } }
 @media(max-width:768px) {
   .place-schedule-active .content-header { gap:8px; }
   .place-schedule-active .content-header h2 { min-width:0;font-size:14px;overflow-wrap:anywhere; }
@@ -691,7 +694,7 @@
 .ps-timeline-empty { text-align:center;padding:44px 12px;color:#64748b;font-size:14px; }
 @media(max-width:768px) { .ps-timeline-body { padding:12px; }.ps-timeline-item { --ps-marker-y:22px;padding-left:19px; }.ps-timeline-head h3 { font-size:18px; } }
 .ps-card { background:#fff; border:1px solid #e1e7ed; border-radius:12px; padding:16px; margin-bottom:14px; }
-.ps-toolbar,.ps-month-nav,.ps-login-fields,.ps-detail-head,.ps-event-row,.ps-form-actions { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.ps-toolbar,.ps-month-nav,.ps-detail-head,.ps-event-row,.ps-form-actions { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
 .ps-toolbar { justify-content:space-between; margin-bottom:12px; }
 .ps-detail-actions { display:flex;align-items:center;gap:8px; }
 .ps-calendar-legend { display:flex;gap:12px;font-size:11px;color:#64748b;margin-bottom:4px; }
@@ -713,8 +716,6 @@
 #place-schedule-view .ps-primary,.ps-dialog .ps-primary { background:#2381c5; border-color:#2381c5; color:white; font-weight:700; }
 #place-schedule-view .ps-danger,.ps-dialog .ps-danger { color:#c12c39; border-color:#f2bcc2; }
 #place-schedule-view input,#place-schedule-view select,.ps-dialog input,.ps-dialog select,.ps-dialog textarea { border:1px solid #cbd5e1; border-radius:6px; padding:8px; font:inherit; font-size:14px; background:white; color:#243349; }
-.ps-login-fields label { display:flex; flex-direction:column; gap:5px; font-size:12px; color:#59677a; }
-.ps-login-fields input { width:210px; max-width:100%; }
 .ps-note { margin:8px 0; color:#64748b; font-size:12px; line-height:1.7; }
 .ps-message { padding:10px 12px; border-radius:7px; background:#eef5ff; color:#245d8d; font-size:13px; white-space:pre-wrap; margin-bottom:12px; }
 .ps-message.ps-error { background:#fff0f2; color:#ad2838; }
@@ -816,8 +817,6 @@
   .ps-day-number { font-size:12px; }
   .ps-day-event { font-size:10px;padding:3px 2px; }
   .ps-today-tag { display:none; }
-  .ps-login-fields { align-items:stretch; }
-  .ps-login-fields label,.ps-login-fields input { width:100%; }
   .ps-month-nav { gap:5px; }
   .ps-month-nav strong { min-width:100px; font-size:17px; }
   #place-schedule-view .ps-month-nav button { padding:6px 9px; }
@@ -837,7 +836,27 @@
 
 </style>
 </head>
-<body>
+<body data-dashboard-locked>
+    <dialog id="dashboard-login" open aria-labelledby="dashboard-login-title">
+        <form id="dashboard-login-form">
+            <h1 id="dashboard-login-title">통합 관리 대시보드</h1>
+            <p>관리자 키로 로그인해 주세요.</p>
+            <fieldset id="dashboard-login-fields" disabled>
+                <div id="dashboard-admin-field">
+                    <label for="dashboard-admin-key">관리자 키</label>
+                    <input id="dashboard-admin-key" type="password" autocomplete="current-password" required>
+                </div>
+                <details id="dashboard-schedule-field">
+                    <summary>일정 관리자 키가 다른 경우</summary>
+                    <label for="dashboard-schedule-key">일정 관리자 키</label>
+                    <input id="dashboard-schedule-key" type="password" autocomplete="off">
+                </details>
+                <button id="dashboard-login-submit" type="submit">로그인</button>
+            </fieldset>
+            <p id="dashboard-login-error" role="alert" hidden></p>
+            <noscript><p>로그인하려면 브라우저에서 JavaScript를 사용 설정해 주세요.</p></noscript>
+        </form>
+    </dialog>
 
     <div id="loading-overlay" class="overlay">
         <div class="loading-box">
@@ -870,14 +889,14 @@
             <a class="menu-title" href="#place-ads" onclick="openDashboardMenu('place-ads',event)">플레이스 광고 <span class="icon">▼</span></a>
             <div class="submenu-container" id="submenu-place-ads">
                 <a class="submenu-item" id="nav-place-ads-all" href="#place-ads" onclick="dashboardRouter.linkClick(event,()=>selectPlaceAds(''))">전체 현황</a>
-                <div id="place-ads-companies" style="font-size:12px;padding:8px 15px 8px 30px;color:#888">광고 화면 로그인 후 업체 목록이 표시됩니다.</div>
+                <div id="place-ads-companies" style="font-size:12px;padding:8px 15px 8px 30px;color:#888">광고 메뉴에서 업체 목록을 불러옵니다.</div>
             </div>
         </div>
         <div class="menu-group" id="group-place-schedule">
             <a class="menu-title" href="#place-schedule" onclick="openDashboardMenu('place-schedule',event)">플레이스 일정 <span class="icon">▼</span></a>
             <div class="submenu-container" id="submenu-place-schedule">
                 <a class="submenu-item" id="nav-place-schedule-all" href="#place-schedule" onclick="dashboardRouter.linkClick(event,()=>selectPlaceSchedule(''))">전체 현황</a>
-                <div id="place-schedule-companies" class="ps-sidebar-hint">로그인 후 업체 목록이 표시됩니다.</div>
+                <div id="place-schedule-companies" class="ps-sidebar-hint">일정 메뉴에서 업체 목록을 불러옵니다.</div>
             </div>
         </div>
         <div class="menu-group" id="group-power">
@@ -1015,15 +1034,6 @@
         <div id="notice-card-view" class="notice-container"></div>
 <section id="place-schedule-view" aria-label="플레이스 일정">
   <div id="ps-message" class="ps-message" role="status" aria-live="polite" hidden></div>
-  <div class="ps-card" id="ps-login">
-    <form id="ps-login-form" class="pa-login">
-      <h3>플레이스 일정</h3>
-      <p>일정 관리자 키로 로그인하면 전체 일정과 업체별 메모를 확인할 수 있습니다.</p>
-      <input id="ps-account" type="hidden" value="main">
-      <input id="ps-key" type="password" autocomplete="current-password" placeholder="일정 관리자 키" aria-label="일정 관리자 키" required>
-      <button class="ps-primary" type="submit">로그인</button>
-    </form>
-  </div>
   <div class="ps-card" id="ps-calendar-card">
     <div class="ps-toolbar">
       <div class="ps-month-nav"><button id="ps-prev" type="button" aria-label="이전 달">‹</button><strong id="ps-month"></strong><button id="ps-next" type="button" aria-label="다음 달">›</button><button id="ps-current" type="button">이번 달</button><button id="ps-calendar-toggle" type="button" aria-controls="ps-calendar" aria-expanded="true">달력 접기</button></div>
@@ -1108,11 +1118,6 @@
 
         <section id="place-ads-view" aria-label="플레이스 광고 관리">
     <div id="pa-message" class="pa-message" role="status" hidden></div>
-    <form id="pa-loginform"><div id="pa-login" class="pa-login">
-        <h3>플레이스 광고 관리</h3><p>관리자 키로 로그인하면 업체별 분석 결과와 승인할 제안을 확인할 수 있습니다.</p>
-        <input id="pa-key" type="password" autocomplete="current-password" placeholder="관리자 키" aria-label="광고 관리자 키" required>
-        <button type="submit" class="pa-primary">로그인</button><p id="pa-loginerror" class="pa-error" role="alert"></p>
-    </div></form>
     <div id="pa-app" hidden>
         <div class="pa-top"><p id="pa-updated">분석 결과를 불러오는 중입니다.</p><div class="pa-actions">
             <button id="pa-analyze" type="button" class="pa-primary">지금 분석하기</button><button id="pa-approve-all" type="button" class="pa-primary" title="검색·필터와 관계없이 승인 가능한 전체 제안을 확인하고 승인합니다." hidden disabled>모두 승인 (0개)</button>
@@ -1147,7 +1152,7 @@
 
     <!-- COLUMN_PANEL_START -->
 <style>
-#column-view .cl-admin-login{max-width:430px;margin:45px auto;background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:30px}#column-view .cl-admin-login h3{font-size:21px;margin:0 0 12px;color:#2c3e50}#column-view .cl-admin-login p{line-height:1.7;color:#64748b}#column-view .cl-admin-login input,#column-view .cl-admin-login button{width:100%;margin-top:12px}#column-view .cl-admin-head{display:flex;justify-content:flex-end;margin-bottom:12px}#column-view #cl-admin-error{color:#b91c1c}
+#column-view .cl-admin-head{display:flex;justify-content:flex-end;margin-bottom:12px}
 #column-view{display:none;padding-bottom:24px;max-width:1500px;color:#334155;font-size:13px}
 #column-view *{box-sizing:border-box}#column-view button,#column-view input,#column-view select,#column-view textarea,.column-dialog input,.column-dialog button,.column-dialog select{font:inherit}
 #column-view button,.column-dialog button{border:1px solid #cbd5e1;background:white;color:#334155;border-radius:6px;padding:8px 12px;cursor:pointer}#column-view button:hover,.column-dialog button:hover{border-color:#3498db}#column-view button:disabled,.column-dialog button:disabled{opacity:.5;cursor:default}
@@ -1162,9 +1167,8 @@
 @media(max-width:800px){#column-view .cl-files{grid-template-columns:1fr}#column-view .cl-form{grid-template-columns:1fr 1fr}#column-view .cl-folder-grid{gap:6px}#column-view .cl-folder{padding:12px}#column-view .cl-folder[aria-pressed=true]{padding:11px}#column-view .cl-folder strong{font-size:14px}.column-dialog .cl-field{grid-template-columns:1fr;gap:4px}#column-view .cl-line input.cl-grow{width:100%}}
 </style>
 <section id="column-view" aria-label="홈페이지 칼럼 게시판">
- <form id="cl-admin-form" class="cl-admin-login"><h3>홈페이지 칼럼 게시판</h3><p>플레이스 광고 관리와 동일한 관리자 키로 로그인하면 파일 관리와 칼럼 작업을 사용할 수 있습니다.</p><input id="cl-admin-key" type="password" autocomplete="current-password" placeholder="관리자 키" aria-label="칼럼 게시판 관리자 키" required><button id="cl-admin-submit" type="submit" class="cl-primary">로그인</button><p id="cl-admin-error" role="alert"></p></form>
  <div id="cl-admin-app" hidden>
- <div class="cl-admin-head"><button id="cl-admin-logout" type="button">로그아웃</button></div>
+ <div class="cl-admin-head"><button id="cl-admin-logout" type="button">대시보드 로그아웃</button></div>
  <div class="cl-panel">
   <div class="cl-line"><h3 style="margin:0">작업 폴더 연결</h3><span id="cl-connected" class="cl-note">연결 확인 중</span><button id="cl-launch-program" class="cl-primary" type="button" style="margin-left:auto">프로그램 연결</button><button id="cl-reconnect" type="button">연결 확인</button></div>
   <p id="cl-launch-status" class="cl-note" role="status" hidden></p>
@@ -2851,7 +2855,7 @@ async function checkNoticeBadgeOnStart() {
         const container = document.getElementById('place-ads-companies');
         container.replaceChildren(); container.style.padding = '0';
         if (!placeAdsCompanies.length) {
-            container.textContent = '로그인 후 분석된 업체 목록이 표시됩니다.';
+            container.textContent = '광고 메뉴에서 업체 목록을 불러옵니다.';
             container.style.padding = '8px 15px 8px 30px';
         }
         placeAdsCompanies.forEach(company => {
@@ -2944,13 +2948,32 @@ async function checkNoticeBadgeOnStart() {
             selectedDays.clear();
             feedbackDrafts.clear(); feedbackAvailable = false; feedbackError = '';
             $('feedback-text').value = ''; $('feedback-used').textContent = ''; $('feedback-meta').textContent = ''; $('feedback').hidden = true;
-            $('key').value = ''; $('app').hidden = true; $('login').hidden = false;
+            $('app').hidden = true;
             $('list').replaceChildren(); $('errors').textContent = ''; $('jobs').removeAttribute('href');
             $('company').replaceChildren(); $('company').hidden = true; $('latest-title').hidden = true; root.classList.remove('pa-company-mode');
             $('batch-results').replaceChildren(); $('batch-results').hidden = true;
             buildPlaceAdsCompanies([]);
         }
+        function expiresAt(value = token) {
+            try {
+                const data = JSON.parse(value.message);
+                const expires = Number(data.expires);
+                return data.purpose === 'admin' && /^[a-f0-9]{64}$/.test(value.signature) && Number.isFinite(expires) ? expires : 0;
+            } catch (e) { return 0; }
+        }
+        async function signIn(accessKey) {
+            const value = await call('login', {token:null, accessKey});
+            if (expiresAt(value) <= Date.now()) throw new Error('관리자 로그인 응답을 확인하지 못했습니다.');
+            token = value;
+            generation++;
+            saveSession();
+        }
+        async function verifySession() {
+            const data = await call('dashboard');
+            if (!Array.isArray(data?.items)) throw new Error('관리자 인증 응답을 확인하지 못했습니다.');
+        }
         async function call(action, extra = {}) {
+            const version = generation;
             let response;
             const controller = new AbortController(), timer = setTimeout(() => controller.abort(), 60000);
             try {
@@ -2967,7 +2990,13 @@ async function checkNoticeBadgeOnStart() {
             let result;
             try { result = await response.json(); } catch(e) { throw new Error('서버 응답을 확인할 수 없습니다. Apps Script 배포 버전을 확인하세요.'); }
             if (!response.ok || typeof result.ok !== 'boolean') throw new Error('Apps Script에 최신 Code.gs를 저장하고 기존 웹앱을 새 버전으로 배포해 주세요.');
-            if (result.authRequired) { clearSession(); throw new Error(result.error || '다시 로그인하세요.'); }
+            if (result.authRequired) {
+                if (action !== 'login' && version === generation) {
+                    clearSession();
+                    dashboardAccess.requireLogin();
+                }
+                throw new Error(result.error || '다시 로그인하세요.');
+            }
             if (!result.ok) throw new Error(result.error || '요청 실패');
             return result.data;
         }
@@ -3240,7 +3269,7 @@ async function checkNoticeBadgeOnStart() {
                 $('errors').textContent = (data.errors || []).filter(e => !items.some(i => i.key === e.key && Date.parse(i.created) > Date.parse(e.time))).map(e => e.name + ': ' + e.message).join('\n');
                 const jobs = /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/actions$/.test(data.actionsUrl || '') ? data.actionsUrl : null;
                 if (jobs) $('jobs').href = jobs; else $('jobs').removeAttribute('href');
-                render(); $('login').hidden = true; $('app').hidden = false;
+                render(); $('app').hidden = false;
             } catch(e) {
                 if (version === generation) { $('updated').textContent = loaded ? '갱신 실패 · 이전에 조회한 결과입니다.' : '결과를 불러오지 못했습니다.'; notify(e.message); }
                 else if (!token) notify(e.message);
@@ -3305,12 +3334,6 @@ async function checkNoticeBadgeOnStart() {
             } catch(e) { notify(e.message); await refresh(); }
             finally { setBusy(false); }
         }
-        $('loginform').onsubmit = async e => {
-            e.preventDefault(); if (busy) return; setBusy(true); $('loginerror').textContent = ''; notify('');
-            try { token = await call('login', {accessKey:$('key').value}); generation++; $('key').value = ''; saveSession(); await refresh(); }
-            catch(err) { $('loginerror').textContent = err.message; }
-            finally { setBusy(false); }
-        };
         $('search').oninput = render;
         $('feedback-text').oninput=()=>{
             const draft=feedbackDrafts.get(placeAdsKey);if(!draft)return;
@@ -3330,9 +3353,9 @@ async function checkNoticeBadgeOnStart() {
         };
         setInterval(() => {
             const interval = items.some(i => ['approved','applying','recovering'].includes(i.status)) ? 20000 : 60000;
-            if (placeAdsActive && token && !busy && !loading && !document.hidden && Date.now() - lastRefreshAt >= interval) refresh();
+            if (dashboardAccess.isUnlocked() && placeAdsActive && token && !busy && !loading && !document.hidden && Date.now() - lastRefreshAt >= interval) refresh();
         }, 20000);
-        return {select,refresh,routingLoaded:()=>loaded,getAdminSession:()=>token,setAdminSession:value=>{if(!value){clearSession();return;}token=value;generation++;loaded=false;saveSession();}};
+        return {select,refresh,routingLoaded:()=>loaded,getAdminSession:()=>token,expiresAt,signIn,verifySession,clearSession};
     })();
     // PLACE_ADS_HOST_END
 
@@ -3378,7 +3401,7 @@ const placeScheduleUI = (() => {
       sidebarSignature=signature;
       const container=document.getElementById('place-schedule-companies');container.replaceChildren();
       container.className=companies.length&&session?'':'ps-sidebar-hint';
-      if(!session)container.textContent='로그인 후 업체 목록이 표시됩니다.';
+      if(!session)container.textContent='일정 메뉴에서 업체 목록을 불러옵니다.';
       else if(!companies.length)container.textContent=hasData?'등록된 업체가 없습니다.':'업체 목록을 불러오는 중입니다.';
       else companies.forEach(c=>{
         const link=node('a',c.name,'submenu-item');link.href='#place-schedule/'+encodeURIComponent(c.company_id);link.dataset.psCompany=c.company_id;
@@ -3512,7 +3535,6 @@ const placeScheduleUI = (() => {
   const storageKey='placeScheduleSession:'+PLACE_SCHEDULE_CONFIG.webappUrl;
   try{session=JSON.parse(sessionStorage.getItem(storageKey)||'null');}catch(e){}
   if(session&&!usableSession(session))session=null;
-  $('account').value=PLACE_SCHEDULE_CONFIG.accountId||'main';
   function saveSession(){try{if(session)sessionStorage.setItem(storageKey,JSON.stringify(session));else sessionStorage.removeItem(storageKey);}catch(e){}}
   function usableSession(value=session){return Boolean(value)&&typeof value.account_id==='string'&&Boolean(value.account_id)&&typeof value.token==='string'&&Boolean(value.token)&&Number.isFinite(value.expires)&&value.expires>Date.now();}
   function calendarCacheKey(account=session&&session.account_id){return 'placeScheduleCalendar:v1:'+PLACE_SCHEDULE_CONFIG.webappUrl+':'+encodeURIComponent(account||'');}
@@ -3564,7 +3586,14 @@ const placeScheduleUI = (() => {
   function message(text,error=false){$('message').textContent=text;$('message').hidden=!text;$('message').classList.toggle('ps-error',error);}
   function stopRefresh(){const run=refreshRun;refreshRun=null;loading=false;if(run)run.controller.abort();}
   function beginWrite(){stopRefresh();clearTimeout(poll);busy=true;enabled();}
-  function clear(){epoch++;stopRefresh();stopHistory();historyEdit=null;historyState={company:'',rows:[],cursor:null,total:0,loaded:false,loading:false,error:''};expandedNotes.clear();try{if(!PLACE_SCHEDULE_CONFIG.demo&&session)localStorage.removeItem(calendarCacheKey());}catch(e){}hasData=false;dataMonth='';cachedView=false;syncedAt=0;refreshWarning='';session=null;companies=[];events=[];notes=[];results=[];job={};latest={};saveSession();$('key').value='';if($('editor').open)$('editor').close();if($('note-editor').open)$('note-editor').close();render();}
+  function clear(){epoch++;stopRefresh();stopHistory();historyEdit=null;historyState={company:'',rows:[],cursor:null,total:0,loaded:false,loading:false,error:''};expandedNotes.clear();try{if(!PLACE_SCHEDULE_CONFIG.demo&&session)localStorage.removeItem(calendarCacheKey());}catch(e){}hasData=false;dataMonth='';cachedView=false;syncedAt=0;refreshWarning='';session=null;companies=[];events=[];notes=[];results=[];job={};latest={};saveSession();if($('editor').open)$('editor').close();if($('note-editor').open)$('note-editor').close();render();}
+  const expiresAt=()=>usableSession()?session.expires:0;
+  async function signIn(access_key){
+    const data=await call('login',{token:null,account_id:PLACE_SCHEDULE_CONFIG.accountId||'main',access_key});
+    if(!usableSession(data))throw new Error('일정 로그인 응답을 확인하지 못했습니다.');
+    session=data;epoch++;saveSession();message('');
+  }
+  async function verifySession(){validateDashboard(await call('dashboard',{month}));}
   function responseError(text){const error=new Error(text);error.retryable=true;return error;}
   async function call(action,extra={},signal){
     if(PLACE_SCHEDULE_CONFIG.demo)return demoCall(action,extra);
@@ -3580,7 +3609,7 @@ const placeScheduleUI = (() => {
       if(!response.ok||!data||typeof data!=='object'||typeof data.ok!=='boolean')throw responseError('일정 서버 응답 형식이 올바르지 않습니다.');
     }catch(e){const error=e.name==='AbortError'||e instanceof TypeError?responseError('서버 응답을 받지 못했습니다.'):e;if(action!=='dashboard'&&error.retryable)error.message+=' 저장·삭제·실행 결과는 새로고침으로 확인한 후 다시 요청하세요.';throw error;}
     finally{clearTimeout(timer);if(signal)signal.removeEventListener('abort',cancel);}
-    if(data.authRequired){const error=new Error(data.error||'로그인이 만료되었습니다. 다시 로그인하세요.');error.authRequired=true;if(version===epoch&&session&&session.token===token&&!controller.signal.aborted){clear();message(error.message,true);}throw error;}
+    if(data.authRequired){const error=new Error(data.error||'로그인이 만료되었습니다. 다시 로그인하세요.');error.authRequired=true;if(action!=='login'&&version===epoch&&session&&session.token===token&&!controller.signal.aborted){clear();dashboardAccess.requireLogin();}throw error;}
     if(!data.ok)throw new Error(data.error||'요청 실패');
     return data.data;
   }
@@ -3605,7 +3634,6 @@ const placeScheduleUI = (() => {
     $('check').disabled=!ready||['queued','running'].includes(job.status);
     $('add').disabled=!ready||!companies.length;
     $('add-note').disabled=!ready;
-    $('login-form').querySelector('button').disabled=busy||loading;
     root.querySelectorAll('[data-ps-edit]').forEach(b=>b.disabled=!ready);
     root.querySelectorAll('[data-ps-delete]').forEach(b=>b.disabled=!ready);
     root.querySelectorAll('[data-ps-note-edit],[data-ps-note-delete]').forEach(b=>b.disabled=!ready);
@@ -3614,7 +3642,6 @@ const placeScheduleUI = (() => {
   function render(){
     const today=kst();$('month').textContent=month.replace('-','년 ')+'월';
     $('range').textContent=`확인 범위: ${today} ~ ${addDays(today,6)} · 오늘 포함 7일의 등록 일정을 확인합니다. 플레이스 번호가 없는 업체는 검증에서 제외합니다.`;
-    $('login').hidden=Boolean(session);
     ['calendar-card','details','weekly-card'].forEach(id=>$(id).hidden=!session||Boolean(selectedCompany));
     $('timeline').hidden=!session||!selectedCompany;
     navigation();if(selectedCompany&&session)renderHistory();
@@ -3909,12 +3936,6 @@ const placeScheduleUI = (() => {
     if(deleted)refresh({success:'메모를 삭제했습니다.'});
   }
   $('add-note').onclick=()=>openNote();$('note-cancel').onclick=()=>$('note-editor').close();$('note-editor').addEventListener('cancel',e=>{if(busy)e.preventDefault();});
-  $('login-form').onsubmit=async e=>{
-    e.preventDefault();if(busy)return;beginWrite();let loggedIn=false;
-    try{const data=await call('login',{account_id:$('account').value.trim(),access_key:$('key').value});if(!usableSession(data))throw new Error('로그인 응답 형식이 올바르지 않습니다.');session=data;epoch++;$('key').value='';saveSession();message('');restoreCalendarCache();render();loggedIn=true;}
-    catch(err){message(err.message,true);}finally{busy=false;enabled();}
-    if(loggedIn)refresh();
-  };
   $('company-filter').onchange=render;
   $('calendar-toggle').onclick=()=>{compact=!compact;calendarSize();};
   function move(delta){const d=new Date(month+'-01T00:00:00Z');d.setUTCMonth(d.getUTCMonth()+delta);const next=d.toISOString().slice(0,7);if(next<'2000-01'||next>'2100-12')return;month=next;selected=month+'-01';compact=false;restoreCalendarCache();render();refresh();}
@@ -3928,7 +3949,7 @@ const placeScheduleUI = (() => {
     catch(e){message(e.message,true);}finally{busy=false;enabled();schedulePoll();}
     if(requested)refresh({success:'확인을 요청했습니다.'});
   };
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)clearTimeout(poll);else if(active)refresh();});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)clearTimeout(poll);else if(active&&dashboardAccess.isUnlocked())refresh();});
   // Standalone preview only. It saves locally and does not claim to verify Naver.
   function demoCall(action,extra){
     const key='placeSchedulePreviewEvents';let rows;try{rows=JSON.parse(localStorage.getItem(key)||'[]');}catch(e){rows=[];}
@@ -3958,7 +3979,7 @@ const placeScheduleUI = (() => {
   function show(companyId=''){selectedCompany=companyId;active=true;compact=false;root.style.display='block';document.querySelector('.main-content').classList.add('place-schedule-active');
     if(historyState.company!==selectedCompany){stopHistory();historyState={company:selectedCompany,rows:[],cursor:null,total:0,loaded:false,loading:false,error:''};expandedNotes.clear();}restoreCalendarCache();render();if(PLACE_SCHEDULE_CONFIG.demo){message('화면 체험 모드 · 일정은 이 브라우저에만 저장됩니다. 실제 네이버 검증은 운영 설정 후 사용할 수 있습니다.');if(!session){session={token:'preview-only',account_id:'체험',expires:Date.now()+86400000};render();}}else if(!PLACE_SCHEDULE_CONFIG.webappUrl)message('일정 서버 연결이 필요합니다. 설정 가이드에 따라 Apps Script 웹앱 주소를 입력하세요.');if(selectedCompany&&hasData)loadHistory(true);else refresh();}
   function hide(){active=false;stopHistory();document.querySelector('.main-content').classList.remove('place-schedule-active');root.style.display='none';clearTimeout(poll);if($('editor').open)$('editor').close();if($('note-editor').open)$('note-editor').close();}
-  render();return {show,hide,refresh,isActive:()=>active,isEditing:()=>Boolean(historyEdit),finishEdit:finishHistoryEdit,selectedCompany:()=>selectedCompany};
+  render();return {show,hide,refresh,expiresAt,signIn,verifySession,clearSession:clear,isActive:()=>active,isEditing:()=>Boolean(historyEdit),finishEdit:finishHistoryEdit,selectedCompany:()=>selectedCompany};
 })();
 
 // COLUMN_UI_START
@@ -3970,9 +3991,7 @@ const columnUI = (() => {
  let state = null, path = '재작성 글', file = null, revision = null, dirty = false, pending = false, timer = null, createKind = 'file', generation = 0;
  let items = [], selected = new Set(), anchor = null, deletePaths = [];
  let launching = false, launchAttempt = 0;
- let adminToken = null, adminTicket = '', adminValidated = false, adminBusy = false;
- const adminUrl = typeof PLACE_ADS_WEBAPP_URL !== 'undefined' ? PLACE_ADS_WEBAPP_URL : (window.COLUMN_ADMIN_AUTH_URL || '');
- const adminStorage = 'placeAdsWebSession:' + adminUrl;
+ let adminToken = null, adminTicket = '', adminValidated = false;
  try { if (!token) { const saved = JSON.parse(localStorage.getItem('column-local-connection-v2') || '{}'); endpoint = saved.endpoint || endpoint; token = saved.token || ''; } } catch(e) {}
  try { if (!token) { const saved = JSON.parse(sessionStorage.getItem('column-local-connection') || '{}'); endpoint = saved.endpoint || endpoint; token = saved.token || ''; } } catch(e) {}
  const message = (text, error = false) => { $('job-status').textContent = text; $('job-status').classList.toggle('cl-error', error); };
@@ -3986,69 +4005,38 @@ const columnUI = (() => {
   $('connected').classList.toggle('cl-online', connected);
   $('launch-program').disabled = !adminValidated || connected || pending || launching;
   $('launch-program').textContent = launching ? '연결 중…' : '프로그램 연결';
-  $('admin-form').hidden = adminValidated;
   $('admin-app').hidden = !adminValidated;
-  $('admin-submit').disabled = adminBusy;
-  $('admin-submit').textContent = adminBusy ? '확인 중…' : '로그인';
  }
- function sharedAdminToken() {
-  if (typeof placeAdsUI !== 'undefined' && placeAdsUI.getAdminSession) return placeAdsUI.getAdminSession();
-  try { return JSON.parse(sessionStorage.getItem(adminStorage) || 'null'); } catch(e) { return null; }
- }
- function shareAdminToken(value) {
-  try { if (value) sessionStorage.setItem(adminStorage,JSON.stringify(value)); else sessionStorage.removeItem(adminStorage); } catch(e) {}
-  if (typeof placeAdsUI !== 'undefined' && placeAdsUI.setAdminSession) placeAdsUI.setAdminSession(value);
- }
- async function adminRequest(action, extra = {}, session = adminToken) {
-  if (!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(adminUrl)) throw new Error('관리자 인증 서버 설정이 필요합니다.');
-  const controller = new AbortController(), timeout = setTimeout(() => controller.abort(),60000);
-  try {
-   const response = await fetch(adminUrl,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},credentials:'omit',redirect:'follow',cache:'no-store',signal:controller.signal,body:JSON.stringify({kind:'place-ads-admin-v1',action,token:session,...extra})});
-   const value = await response.json();
-   if (!response.ok || !value || value.ok !== true || value.authRequired) throw new Error(value?.error || '관리자 키를 확인하세요.');
-   return value.data;
-  } catch(e) { if (e.name === 'AbortError' || e instanceof TypeError) throw new Error('관리자 인증 서버에 연결하지 못했습니다. 잠시 후 다시 시도하세요.'); throw e; }
-  finally { clearTimeout(timeout); }
- }
- function usableAdmin(value) { try { const data=JSON.parse(value.message); return typeof value.signature==='string' && /^[a-f0-9]{64}$/.test(value.signature) && data.purpose==='admin' && data.expires>Date.now(); } catch(e) { return false; } }
- function lockAdmin(error = '', clearShared = true) {
+ function clearAdmin() {
   adminValidated = false; adminToken = null; adminTicket = ''; connected = false; generation++; clearTimeout(timer); launchAttempt++;
-  $('admin-key').value = ''; $('admin-error').textContent = error;
   $('password').value = ''; $('site-password').value = ''; $('root').value = 'C:\\홈페이지 HTML 글';
   clearEditor(); selected.clear(); items = []; state = null;
   $('file-list').replaceChildren(); $('log').textContent = ''; $('company').replaceChildren(new Option('업체를 선택하세요','')); $('job-status').textContent = '관리자 로그인 필요';
   for (const id of ['site-dialog','create-dialog','delete-dialog']) if ($(id).open) $(id).close();
-  if (clearShared) shareAdminToken(null);
   refreshButtons();
  }
  async function authorizeLocal() {
-  if (!adminValidated || !usableAdmin(adminToken)) throw new Error('관리자 키로 로그인하세요.');
+  if (!adminValidated || adminToken !== placeAdsUI.getAdminSession() || placeAdsUI.expiresAt() <= Date.now()) {
+   dashboardAccess.requireLogin();
+   throw new Error('대시보드 로그인이 필요합니다.');
+  }
   const result = await api('admin_authorize',{adminToken},60000);
   if (!result || typeof result.session !== 'string') throw new Error('관리자 연결을 확인하지 못했습니다.');
   adminTicket = result.session;
  }
- async function checkAdmin() {
-  if (adminBusy) return; adminBusy = true; refreshButtons();
-  const saved = sharedAdminToken();
-  try {
-   if (!usableAdmin(saved)) { lockAdmin('',false); return; }
-   const data = await adminRequest('dashboard',{},saved);
-   if (!data || !Array.isArray(data.items)) throw new Error('관리자 인증 응답을 확인하지 못했습니다.');
-   adminToken = saved; adminValidated = true; $('admin-error').textContent = ''; refreshButtons();
-   if (!connected) await perform(connect); else { poll(); }
-  } catch(e) { lockAdmin(e.message); }
-  finally { adminBusy = false; refreshButtons(); }
+ function checkAdmin() {
+  const current = placeAdsUI.getAdminSession();
+  if (current !== adminToken) clearAdmin();
+  if (placeAdsUI.expiresAt() <= Date.now()) { dashboardAccess.requireLogin(); return; }
+  adminToken = current; adminValidated = true; refreshButtons();
+  if (!connected) return perform(connect);
+  return poll();
  }
- $('admin-form').onsubmit = async event => {
-  event.preventDefault(); if (adminBusy) return; adminBusy = true; $('admin-error').textContent = ''; refreshButtons();
-  try {
-   const value = await adminRequest('login',{accessKey:$('admin-key').value},null);
-   if (!usableAdmin(value)) throw new Error('관리자 로그인 응답을 확인하지 못했습니다.');
-   adminToken = value; adminValidated = true; shareAdminToken(value); $('admin-key').value = ''; refreshButtons(); await perform(connect);
-  } catch(e) { lockAdmin(e.message); }
-  finally { $('admin-key').value = ''; adminBusy = false; refreshButtons(); }
+ $('admin-logout').onclick = async () => {
+  try { if (adminTicket && connected) await api('admin_logout',{},2500); } catch(e) {}
+  clearAdmin();
+  dashboardAccess.signOut();
  };
- $('admin-logout').onclick = async () => { try { if (adminTicket && connected) await api('admin_logout'); } catch(e) {} lockAdmin(); };
  async function api(action, extra = {}, timeoutMs = 15000) {
   const requestToken = token;
   const controller = new AbortController(), timeout = setTimeout(() => controller.abort(), action === 'initialize' ? 90000 : timeoutMs);
@@ -4057,7 +4045,7 @@ const columnUI = (() => {
    if (address.protocol !== 'http:' || !['127.0.0.1', 'localhost'].includes(address.hostname) || address.username || address.password) throw new Error('로컬 주소(http://127.0.0.1:포트)를 입력하세요.');
    const response = await fetch(address.origin + '/api', {method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer ' + token}, body:JSON.stringify({action,adminSession:adminTicket,...extra}), signal:controller.signal, credentials:'omit', cache:'no-store'});
    const result = await response.json();
-   if (!response.ok) { if (result.code === 'admin_auth_required') lockAdmin(result.error || '관리자 키로 다시 로그인하세요.'); else if (response.status === 401 && token === requestToken) { connected = false; refreshButtons(); } const error = new Error(result.error || '요청을 처리하지 못했습니다.'); error.code = result.code; throw error; }
+   if (!response.ok) { if (result.code === 'admin_auth_required') { adminTicket = ''; connected = false; refreshButtons(); } else if (response.status === 401 && token === requestToken) { connected = false; refreshButtons(); } const error = new Error(result.error || '요청을 처리하지 못했습니다.'); error.code = result.code; throw error; }
    return result;
   } catch(e) {
    if (e.name === 'AbortError') throw new Error('응답이 지연되고 있습니다. 다시 연결해 현재 상태를 확인하세요.');
@@ -4089,7 +4077,7 @@ const columnUI = (() => {
  }
  function schedulePoll() { clearTimeout(timer); if (active && connected) timer = setTimeout(poll, state?.job.running ? 1200 : 5000); }
  async function poll() {
-  if (!active || !connected) return;
+  if (!active || !connected || !dashboardAccess.isUnlocked()) return;
   const ticket = generation;
   try { const next = await api('state'); if (ticket === generation) applyState(next); }
   catch(e) { if (ticket === generation) { connected = false; refreshButtons(); message(e.message, true); } }
@@ -4429,6 +4417,7 @@ const columnUI = (() => {
             }
         }
         async function render(route){
+            if(!dashboardAccess.isUnlocked())return;
             const ticket=++epoch;rendering=ticket;
             try{
                 if(placeScheduleUI.isEditing()){
@@ -4483,12 +4472,109 @@ const columnUI = (() => {
             if(current?.mode===mode&&!current.company&&!current.feature&&!current.legacy&&document.getElementById('group-'+mode).classList.contains('active')){toggleGroup(mode);return;}
             return navigate({mode});
         }
-        return {start,record,open,companyHref,linkClick,dataLoaded,companyId,parse,activeMode:()=>current?.mode,controls:()=>started,adsReady:()=>{if(started&&current?.mode==='place-ads')showAds(current);}};
+        return {start,resume:()=>lastHref===location.href?render(current):fromLocation(),record,open,companyHref,linkClick,dataLoaded,companyId,parse,activeMode:()=>current?.mode,controls:()=>started,adsReady:()=>{if(started&&dashboardAccess.isUnlocked()&&current?.mode==='place-ads')showAds(current);}};
     })();
     function openDashboardMenu(mode,event){return dashboardRouter.open(mode,event);}
     // DASHBOARD_ROUTES_END
 
-    dashboardRouter.start();
+    const dashboardAccess = (() => {
+        const dialog = document.getElementById('dashboard-login');
+        const form = document.getElementById('dashboard-login-form');
+        const fields = document.getElementById('dashboard-login-fields');
+        const adminField = document.getElementById('dashboard-admin-field');
+        const adminKey = document.getElementById('dashboard-admin-key');
+        const scheduleField = document.getElementById('dashboard-schedule-field');
+        const scheduleKey = document.getElementById('dashboard-schedule-key');
+        const submit = document.getElementById('dashboard-login-submit');
+        const error = document.getElementById('dashboard-login-error');
+        const services = [
+            {ui:placeAdsUI, label:'광고·칼럼'},
+            {ui:placeScheduleUI, label:'일정'}
+        ];
+        let unlocked = false, started = false, expiresTimer;
+
+        function hasSession(ui) { return ui.expiresAt() > Date.now(); }
+        function setError(text) { error.textContent = text; error.hidden = !text; }
+        function setBusy(busy) {
+            fields.disabled = busy;
+            submit.textContent = busy ? '확인 중…' : '로그인';
+        }
+        function showFields() {
+            const needAdmin = !hasSession(placeAdsUI);
+            const needSchedule = !hasSession(placeScheduleUI);
+            adminField.hidden = !needAdmin;
+            adminKey.required = needAdmin;
+            scheduleField.hidden = !needSchedule;
+            scheduleField.querySelector('summary').hidden = !needAdmin;
+            scheduleField.open = needSchedule && !needAdmin;
+            scheduleKey.required = needSchedule && !needAdmin;
+            (needAdmin ? adminKey : scheduleKey).focus();
+        }
+        function requireLogin(message = '로그인이 만료되었습니다. 다시 로그인해 주세요.') {
+            if (!unlocked) return;
+            unlocked = false;
+            clearTimeout(expiresTimer);
+            document.body.setAttribute('data-dashboard-locked','');
+            for (const {ui} of services) if (!hasSession(ui)) ui.clearSession();
+            dialog.showModal();
+            setError(message);
+            showFields();
+        }
+        function trackExpiry() {
+            const remaining = Math.min(...services.map(({ui}) => ui.expiresAt())) - Date.now();
+            if (remaining <= 0) requireLogin();
+            else expiresTimer = setTimeout(trackExpiry, Math.min(remaining, 2147483647));
+        }
+        function finish(message = '') {
+            setBusy(false);
+            if (!services.every(({ui}) => hasSession(ui))) {
+                setError(message);
+                showFields();
+                return;
+            }
+            unlocked = true;
+            dialog.close();
+            document.body.removeAttribute('data-dashboard-locked');
+            trackExpiry();
+            if (started) dashboardRouter.resume();
+            else {
+                started = true;
+                dashboardRouter.start();
+            }
+        }
+        async function start() {
+            const checks = services.filter(({ui}) => hasSession(ui));
+            if (!checks.length) { finish(); return; }
+            setBusy(true);
+            const results = await Promise.allSettled(checks.map(async ({ui}) => {
+                try { await ui.verifySession(); }
+                catch (e) { ui.clearSession(); throw e; }
+            }));
+            finish(results.some(result => result.status === 'rejected') ? '저장된 로그인을 확인하지 못했습니다. 다시 로그인해 주세요.' : '');
+        }
+        form.onsubmit = async event => {
+            event.preventDefault();
+            if (fields.disabled || unlocked) return;
+            setBusy(true);
+            setError('');
+            const keys = [adminKey.value, scheduleField.open && scheduleKey.value ? scheduleKey.value : adminKey.value];
+            form.reset();
+            const needed = services.map((service, index) => ({...service, key:keys[index]})).filter(({ui}) => !hasSession(ui));
+            const results = await Promise.allSettled(needed.map(({ui,key}) => ui.signIn(key)));
+            const errors = results.flatMap((result, index) =>
+                result.status === 'rejected' ? [needed[index].label + ' · ' + result.reason.message] : []
+            );
+            finish(errors.join('\n'));
+        };
+        dialog.addEventListener('cancel', event => event.preventDefault());
+
+        function signOut() {
+            for (const {ui} of services) ui.clearSession();
+            requireLogin('로그아웃했습니다. 다시 로그인해 주세요.');
+        }
+        return {start,requireLogin,signOut,isUnlocked:()=>unlocked};
+    })();
+    dashboardAccess.start();
 
 </script> </body>
 </html>
