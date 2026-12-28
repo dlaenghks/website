@@ -1170,7 +1170,7 @@
   <button type="button" class="cl-folder" data-cl-folder="업체 정보" aria-pressed="false"><strong>업체 정보</strong><span>업체별 프롬프트 · 첨부 이미지</span></button>
   <button type="button" class="cl-folder" data-cl-folder="재작성 결과" aria-pressed="false"><strong>재작성 결과</strong><span>작성된 HTML · 이미지완료 글</span></button>
  </div>
- <div class="cl-panel"><div class="cl-line"><h3 style="margin:0">파일 관리</h3><button id="cl-up" type="button">상위 폴더</button><button id="cl-refresh-files" type="button">새로고침</button><div id="cl-tools" class="cl-tools"><button id="cl-more" type="button" aria-haspopup="menu" aria-controls="cl-more-menu" aria-expanded="false">추가 기능 ▾</button><div id="cl-more-menu" class="cl-tools-menu" role="menu" hidden><button id="cl-new-file" role="menuitem" type="button" data-cl-idle>새 파일</button><button id="cl-new-folder" role="menuitem" type="button" data-cl-idle>새 폴더</button><button id="cl-import-blogs" role="menuitem" type="button" data-cl-idle>글 추가</button><button id="cl-new-company" role="menuitem" type="button" data-cl-idle>업체 추가</button><button id="cl-open-folder" role="menuitem" type="button">탐색기로 열기</button></div></div></div>
+ <div class="cl-panel"><div class="cl-line"><h3 style="margin:0">파일 관리</h3><button id="cl-up" type="button">상위 폴더</button><button id="cl-refresh-files" type="button">새로고침</button><button id="cl-schedule-publish" type="button" disabled>업로드 예약</button><a href="https://github.com/dlaenghks/column-publisher/actions" target="_blank" rel="noopener noreferrer">예약 실행 기록</a><div id="cl-tools" class="cl-tools"><button id="cl-more" type="button" aria-haspopup="menu" aria-controls="cl-more-menu" aria-expanded="false">추가 기능 ▾</button><div id="cl-more-menu" class="cl-tools-menu" role="menu" hidden><button id="cl-new-file" role="menuitem" type="button" data-cl-idle>새 파일</button><button id="cl-new-folder" role="menuitem" type="button" data-cl-idle>새 폴더</button><button id="cl-import-blogs" role="menuitem" type="button" data-cl-idle>글 추가</button><button id="cl-new-company" role="menuitem" type="button" data-cl-idle>업체 추가</button><button id="cl-open-folder" role="menuitem" type="button">탐색기로 열기</button></div></div></div>
   <div id="cl-path" class="cl-path">재작성 글</div>
   <div class="cl-line cl-selection"><span class="cl-note">클릭: 선택 · Shift+클릭: 범위 선택 · Ctrl+클릭: 추가 선택 · 폴더: 두 번 클릭하여 열기</span><div class="cl-line"><span id="cl-selected-count" class="cl-note">0개 선택</span><button id="cl-delete-selected" type="button" class="cl-danger" disabled>선택 삭제</button></div></div>
   <div class="cl-files"><div id="cl-file-list" class="cl-browser" role="listbox" aria-multiselectable="true" aria-label="파일·폴더 목록"><p class="cl-note" style="padding:12px">연결 후 파일 목록이 표시됩니다.</p></div><div>
@@ -1195,6 +1195,16 @@
  </div>
 </section>
 <dialog id="cl-create-dialog" class="column-dialog"><form id="cl-create-form"><h3 id="cl-create-title">새 파일</h3><label class="cl-field">이름<input id="cl-create-name" required maxlength="140" autocomplete="off"></label><label id="cl-extension-field" class="cl-field">확장자<select id="cl-create-extension" aria-label="새 파일 확장자"><option value=".txt" selected>.txt (텍스트)</option><option value=".html">.html (HTML)</option><option value=".json">.json (JSON)</option><option value=".md">.md (Markdown)</option></select></label><p id="cl-create-hint" class="cl-note"></p><p id="cl-create-error" class="cl-error" role="alert"></p><div class="cl-actions"><button id="cl-create-cancel" type="button">취소</button><button class="cl-primary" type="submit">만들기</button></div></form></dialog>
+<dialog id="cl-schedule-dialog" class="column-dialog" aria-labelledby="cl-schedule-title">
+ <form id="cl-schedule-form">
+  <h3 id="cl-schedule-title">업로드 예약</h3>
+  <p id="cl-schedule-file"></p>
+  <label class="cl-field">발행 시각 (한국 시간)<input id="cl-schedule-time" type="datetime-local" required></label>
+  <p class="cl-note">현재 저장된 이미지완료 본문을 비공개 저장소로 전송합니다. GitHub 연결 점검과 발행 활성화가 끝나면 예약 시각이 지난 글부터 발행됩니다.</p>
+  <p id="cl-schedule-error" class="cl-error" role="alert"></p>
+  <div class="cl-actions"><button id="cl-schedule-cancel" type="button">취소</button><button id="cl-schedule-submit" class="cl-primary" type="submit">예약</button></div>
+ </form>
+</dialog>
 <dialog id="cl-import-dialog" class="column-dialog" aria-labelledby="cl-import-title">
  <form id="cl-import-form">
   <h3 id="cl-import-title">글 추가</h3>
@@ -3994,9 +4004,15 @@ const columnUI = (() => {
  try { if (!token) { const saved = JSON.parse(localStorage.getItem('column-local-connection-v2') || '{}'); endpoint = saved.endpoint || endpoint; token = saved.token || ''; } } catch(e) {}
  try { if (!token) { const saved = JSON.parse(sessionStorage.getItem('column-local-connection') || '{}'); endpoint = saved.endpoint || endpoint; token = saved.token || ''; } } catch(e) {}
  const message = (text, error = false) => { $('job-status').textContent = text; $('job-status').classList.toggle('cl-error', error); };
+ function schedulableSelection() {
+  if (selected.size !== 1) return '';
+  const [name] = selected;
+  return name.startsWith('재작성 결과/') && name.endsWith(' - 이미지완료.txt') ? name : '';
+ }
  function refreshButtons() {
   root.querySelectorAll('[data-cl-idle]').forEach(b => b.disabled = !adminValidated || !connected || pending || Boolean(state?.job.running));
   $('stop').disabled = !connected || pending || !state?.job.running;
+  $('schedule-publish').disabled = !connected || pending || Boolean(state?.job.running) || !schedulableSelection();
   $('save-file').disabled = !connected || pending || Boolean(state?.job.running) || !file || !dirty;
   $('editor').disabled = !connected || pending || Boolean(state?.job.running) || !file;
   $('delete-selected').disabled = !connected || pending || Boolean(state?.job.running) || !selected.size;
@@ -4011,7 +4027,7 @@ const columnUI = (() => {
   $('site-password').value = ''; $('root').value = 'C:\\홈페이지 HTML 글';
   clearEditor(); selected.clear(); items = []; state = null;
   $('file-list').replaceChildren(); $('log').textContent = ''; $('company').replaceChildren(new Option('업체를 선택하세요','')); $('job-status').textContent = '관리자 로그인 필요';
-  for (const id of ['site-dialog','create-dialog','delete-dialog','import-dialog']) if ($(id).open) $(id).close();
+  for (const id of ['site-dialog','create-dialog','delete-dialog','import-dialog','schedule-dialog']) if ($(id).open) $(id).close();
   refreshButtons();
  }
  async function authorizeLocal() {
@@ -4219,6 +4235,38 @@ const columnUI = (() => {
    await list(path); $('create-dialog').close(); message('생성했습니다.');
   } catch(e) { $('create-error').textContent = e.message; } finally { pending = false; submit.disabled = false; refreshButtons(); }
  };
+ let scheduledFile = '';
+ $('schedule-publish').onclick = () => {
+  scheduledFile = schedulableSelection();
+  if (!scheduledFile) return;
+  if (dirty && file === scheduledFile) { message('파일을 저장한 뒤 예약하세요.', true); return; }
+  $('schedule-file').textContent = scheduledFile;
+  $('schedule-time').value = '';
+  $('schedule-time').min = new Date(Date.now() + 9 * 3600000).toISOString().slice(0,16);
+  $('schedule-error').textContent = '';
+  $('schedule-dialog').showModal();
+ };
+ $('schedule-cancel').onclick = () => $('schedule-dialog').close();
+ $('schedule-dialog').addEventListener('cancel', event => { if (pending) event.preventDefault(); });
+ $('schedule-form').onsubmit = async event => {
+  event.preventDefault();
+  if (pending) return;
+  pending = true;
+  $('schedule-error').textContent = '';
+  $('schedule-submit').disabled = $('schedule-cancel').disabled = true;
+  refreshButtons();
+  try {
+   const result = await api('schedule_publish',{path:scheduledFile,when:$('schedule-time').value},60000);
+   $('schedule-dialog').close();
+   message('예약 등록 · ' + result.when.slice(0,16).replace('T',' ') + ' (한국 시간) · ' + result.title);
+  } catch(e) {
+   $('schedule-error').textContent = e.message;
+  } finally {
+   pending = false;
+   $('schedule-submit').disabled = $('schedule-cancel').disabled = false;
+   refreshButtons();
+  }
+ };
  $('import-blogs').onclick = () => {
   closeMore();
   $('import-form').reset();
@@ -4302,7 +4350,7 @@ const columnUI = (() => {
  refreshButtons();
  return {
   show() { active = true; root.style.display = 'block'; checkAdmin(); },
-  hide() { active = false; root.style.display = 'none'; clearTimeout(timer); closeMore(); for (const name of ['site-dialog','create-dialog','delete-dialog','import-dialog']) if ($(name).open) $(name).close(); },
+  hide() { active = false; root.style.display = 'none'; clearTimeout(timer); closeMore(); for (const name of ['site-dialog','create-dialog','delete-dialog','import-dialog','schedule-dialog']) if ($(name).open) $(name).close(); },
   refresh() { if (!adminValidated) return checkAdmin(); return perform(async () => { if (!connected) await connect(); else { applyState(await api('state'),true); if (state.exists) await list(path); } }); },
   isActive:() => active
  };
