@@ -12,12 +12,11 @@
         #dashboard-login { position: fixed; inset: 0; box-sizing: border-box; width: min(430px, calc(100% - 32px)); max-height: calc(100dvh - 32px); padding: 28px; border: 1px solid #dce4ec; border-radius: 12px; background: #fff; color: #2c3e50; }
         #dashboard-login::backdrop { background: #f5f6fa; }
         #dashboard-login h1 { margin: 0 0 12px; font-size: 22px; }
-        #dashboard-login p, #dashboard-login summary { font-size: 14px; line-height: 1.6; }
+        #dashboard-login p { font-size: 14px; line-height: 1.6; }
         #dashboard-login fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
         #dashboard-login label { display: block; margin: 0 0 6px; font-size: 14px; font-weight: 600; }
         #dashboard-login input, #dashboard-login button { box-sizing: border-box; width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font: inherit; }
         #dashboard-login input { margin-bottom: 12px; }
-        #dashboard-login summary { margin-bottom: 10px; cursor: pointer; }
         #dashboard-login button { margin-top: 4px; border-color: #237cb4; background: #237cb4; color: #fff; font-weight: 600; cursor: pointer; }
         #dashboard-login button:disabled { opacity: .65; cursor: wait; }
         #dashboard-login-error { color: #ad2838; white-space: pre-line; }
@@ -840,17 +839,9 @@
     <dialog id="dashboard-login" open aria-labelledby="dashboard-login-title">
         <form id="dashboard-login-form">
             <h1 id="dashboard-login-title">통합 관리 대시보드</h1>
-            <p>관리자 키로 로그인해 주세요.</p>
             <fieldset id="dashboard-login-fields" disabled>
-                <div id="dashboard-admin-field">
-                    <label for="dashboard-admin-key">관리자 키</label>
-                    <input id="dashboard-admin-key" type="password" autocomplete="current-password" required>
-                </div>
-                <details id="dashboard-schedule-field">
-                    <summary>일정 관리자 키가 다른 경우</summary>
-                    <label for="dashboard-schedule-key">일정 관리자 키</label>
-                    <input id="dashboard-schedule-key" type="password" autocomplete="off">
-                </details>
+                <label for="dashboard-entry-password">대시보드 비밀번호</label>
+                <input id="dashboard-entry-password" type="password" autocomplete="current-password" required>
                 <button id="dashboard-login-submit" type="submit">로그인</button>
             </fieldset>
             <p id="dashboard-login-error" role="alert" hidden></p>
@@ -2891,7 +2882,7 @@ async function checkNoticeBadgeOnStart() {
     const placeAdsUI = (() => {
         const root = document.getElementById('place-ads-view'), $ = id => document.getElementById('pa-' + id);
         const buttons = () => root.querySelectorAll('button'), filters = () => root.querySelectorAll('[data-pa-filter]');
-        const storageKey = 'placeAdsWebSession:' + PLACE_ADS_WEBAPP_URL;
+        const storageKey = 'xxx-dashboard-admin:' + PLACE_ADS_WEBAPP_URL;
         const labels = {pending:'승인 대기',approved:'실행 요청됨',applying:'적용 중',recovering:'현재 설정 확인 중',applied:'적용 확인',rejected:'거절',superseded:'새 제안 있음',blocked:'보류',needs_review:'재분석 필요',needs_check:'실제 설정 확인'};
         const won = n => n == null ? '—' : Number(n).toLocaleString('ko-KR') + '원';
         const num = n => n == null ? '—' : Number(n).toLocaleString('ko-KR');
@@ -2958,19 +2949,19 @@ async function checkNoticeBadgeOnStart() {
             try {
                 const data = JSON.parse(value.message);
                 const expires = Number(data.expires);
-                return data.purpose === 'admin' && /^[a-f0-9]{64}$/.test(value.signature) && Number.isFinite(expires) ? expires : 0;
+                return data.purpose === 'admin' && data.entry === 'dashboard' && /^[a-f0-9]{64}$/.test(value.signature) && Number.isFinite(expires) ? expires : 0;
             } catch (e) { return 0; }
         }
         async function signIn(accessKey) {
-            const value = await call('login', {token:null, accessKey});
+            const value = await call('loginDashboard', {token:null, accessKey});
             if (expiresAt(value) <= Date.now()) throw new Error('관리자 로그인 응답을 확인하지 못했습니다.');
             token = value;
             generation++;
             saveSession();
         }
         async function verifySession() {
-            const data = await call('dashboard');
-            if (!Array.isArray(data?.items)) throw new Error('관리자 인증 응답을 확인하지 못했습니다.');
+            const data = await call('verifyDashboardSession');
+            if (data?.expires !== expiresAt()) throw new Error('대시보드 인증 응답을 확인하지 못했습니다.');
         }
         async function call(action, extra = {}) {
             const version = generation;
@@ -2983,7 +2974,7 @@ async function checkNoticeBadgeOnStart() {
                     signal:controller.signal, body:JSON.stringify({kind:'place-ads-admin-v1',action,token,...extra})
                 });
             } catch(e) {
-                throw new Error(action === 'saveFeedback' ? '의견 저장 결과를 확인하지 못했습니다. 저장된 의견을 불러와 확인하세요.' : action === 'dashboard' || action === 'login'
+                throw new Error(action === 'saveFeedback' ? '의견 저장 결과를 확인하지 못했습니다. 저장된 의견을 불러와 확인하세요.' : ['dashboard','loginDashboard','verifyDashboardSession'].includes(action)
                     ? '연결 응답을 받지 못했습니다. 잠시 후 다시 시도해 주세요.'
                     : '요청 결과를 확인하지 못했습니다. 다시 승인하기 전에 새로고침으로 처리 상태를 확인하세요.');
             } finally { clearTimeout(timer); }
@@ -2991,7 +2982,7 @@ async function checkNoticeBadgeOnStart() {
             try { result = await response.json(); } catch(e) { throw new Error('서버 응답을 확인할 수 없습니다. Apps Script 배포 버전을 확인하세요.'); }
             if (!response.ok || typeof result.ok !== 'boolean') throw new Error('Apps Script에 최신 Code.gs를 저장하고 기존 웹앱을 새 버전으로 배포해 주세요.');
             if (result.authRequired) {
-                if (action !== 'login' && version === generation) {
+                if (action !== 'loginDashboard' && version === generation) {
                     clearSession();
                     dashboardAccess.requireLogin();
                 }
@@ -3532,7 +3523,7 @@ const placeScheduleUI = (() => {
   let noteEdit=null,noteDate=selected;
   let dateMode='single',pickerMonth=month,pickedDates=new Set();
   const maxDates=31;
-  const storageKey='placeScheduleSession:'+PLACE_SCHEDULE_CONFIG.webappUrl;
+  const storageKey='xxx-dashboard-schedule:'+PLACE_SCHEDULE_CONFIG.webappUrl;
   try{session=JSON.parse(sessionStorage.getItem(storageKey)||'null');}catch(e){}
   if(session&&!usableSession(session))session=null;
   function saveSession(){try{if(session)sessionStorage.setItem(storageKey,JSON.stringify(session));else sessionStorage.removeItem(storageKey);}catch(e){}}
@@ -3588,8 +3579,8 @@ const placeScheduleUI = (() => {
   function beginWrite(){stopRefresh();clearTimeout(poll);busy=true;enabled();}
   function clear(){epoch++;stopRefresh();stopHistory();historyEdit=null;historyState={company:'',rows:[],cursor:null,total:0,loaded:false,loading:false,error:''};expandedNotes.clear();try{if(!PLACE_SCHEDULE_CONFIG.demo&&session)localStorage.removeItem(calendarCacheKey());}catch(e){}hasData=false;dataMonth='';cachedView=false;syncedAt=0;refreshWarning='';session=null;companies=[];events=[];notes=[];results=[];job={};latest={};saveSession();if($('editor').open)$('editor').close();if($('note-editor').open)$('note-editor').close();render();}
   const expiresAt=()=>usableSession()?session.expires:0;
-  async function signIn(access_key){
-    const data=await call('login',{token:null,account_id:PLACE_SCHEDULE_CONFIG.accountId||'main',access_key});
+  async function signIn(adminToken){
+    const data=await call('loginDashboard',{token:null,admin_token:adminToken});
     if(!usableSession(data))throw new Error('일정 로그인 응답을 확인하지 못했습니다.');
     session=data;epoch++;saveSession();message('');
   }
@@ -3609,7 +3600,7 @@ const placeScheduleUI = (() => {
       if(!response.ok||!data||typeof data!=='object'||typeof data.ok!=='boolean')throw responseError('일정 서버 응답 형식이 올바르지 않습니다.');
     }catch(e){const error=e.name==='AbortError'||e instanceof TypeError?responseError('서버 응답을 받지 못했습니다.'):e;if(action!=='dashboard'&&error.retryable)error.message+=' 저장·삭제·실행 결과는 새로고침으로 확인한 후 다시 요청하세요.';throw error;}
     finally{clearTimeout(timer);if(signal)signal.removeEventListener('abort',cancel);}
-    if(data.authRequired){const error=new Error(data.error||'로그인이 만료되었습니다. 다시 로그인하세요.');error.authRequired=true;if(action!=='login'&&version===epoch&&session&&session.token===token&&!controller.signal.aborted){clear();dashboardAccess.requireLogin();}throw error;}
+    if(data.authRequired){const error=new Error(data.error||'로그인이 만료되었습니다. 다시 로그인하세요.');error.authRequired=true;if(action!=='loginDashboard'&&version===epoch&&session&&session.token===token&&!controller.signal.aborted){clear();dashboardAccess.requireLogin();}throw error;}
     if(!data.ok)throw new Error(data.error||'요청 실패');
     return data.data;
   }
@@ -3953,7 +3944,7 @@ const placeScheduleUI = (() => {
   // Standalone preview only. It saves locally and does not claim to verify Naver.
   function demoCall(action,extra){
     const key='placeSchedulePreviewEvents';let rows;try{rows=JSON.parse(localStorage.getItem(key)||'[]');}catch(e){rows=[];}
-    if(action==='login')return Promise.resolve({token:'preview-only',account_id:'체험',expires:Date.now()+86400000});
+    if(action==='loginDashboard')return Promise.resolve({token:'preview-only',account_id:'체험',expires:Date.now()+86400000});
     const noteKey='placeSchedulePreviewNotes';let noteRows;try{noteRows=JSON.parse(localStorage.getItem(noteKey)||'[]');}catch(e){noteRows=[];}
     if(action==='dashboard')return Promise.resolve({companies:[{company_id:'yonsei-child',name:'연세우리아동발달클리닉',place_id:'2056728323'},{company_id:'bareunmom',name:'바른몸한방병원',place_id:'38221131'}],events:rows,notes:noteRows.filter(n=>monthOf(n.date)===extra.month),results:[],active_job:{},latest_job:{}});
     if(action==='noteHistory'){
@@ -4481,16 +4472,10 @@ const columnUI = (() => {
         const dialog = document.getElementById('dashboard-login');
         const form = document.getElementById('dashboard-login-form');
         const fields = document.getElementById('dashboard-login-fields');
-        const adminField = document.getElementById('dashboard-admin-field');
-        const adminKey = document.getElementById('dashboard-admin-key');
-        const scheduleField = document.getElementById('dashboard-schedule-field');
-        const scheduleKey = document.getElementById('dashboard-schedule-key');
+        const password = document.getElementById('dashboard-entry-password');
         const submit = document.getElementById('dashboard-login-submit');
         const error = document.getElementById('dashboard-login-error');
-        const services = [
-            {ui:placeAdsUI, label:'광고·칼럼'},
-            {ui:placeScheduleUI, label:'일정'}
-        ];
+        const services = [placeAdsUI, placeScheduleUI];
         let unlocked = false, started = false, expiresTimer;
 
         function hasSession(ui) { return ui.expiresAt() > Date.now(); }
@@ -4499,37 +4484,27 @@ const columnUI = (() => {
             fields.disabled = busy;
             submit.textContent = busy ? '확인 중…' : '로그인';
         }
-        function showFields() {
-            const needAdmin = !hasSession(placeAdsUI);
-            const needSchedule = !hasSession(placeScheduleUI);
-            adminField.hidden = !needAdmin;
-            adminKey.required = needAdmin;
-            scheduleField.hidden = !needSchedule;
-            scheduleField.querySelector('summary').hidden = !needAdmin;
-            scheduleField.open = needSchedule && !needAdmin;
-            scheduleKey.required = needSchedule && !needAdmin;
-            (needAdmin ? adminKey : scheduleKey).focus();
-        }
         function requireLogin(message = '로그인이 만료되었습니다. 다시 로그인해 주세요.') {
             if (!unlocked) return;
             unlocked = false;
             clearTimeout(expiresTimer);
             document.body.setAttribute('data-dashboard-locked','');
-            for (const {ui} of services) if (!hasSession(ui)) ui.clearSession();
+            for (const ui of services) ui.clearSession();
             dialog.showModal();
             setError(message);
-            showFields();
+            password.focus();
         }
         function trackExpiry() {
-            const remaining = Math.min(...services.map(({ui}) => ui.expiresAt())) - Date.now();
+            const remaining = Math.min(...services.map(ui => ui.expiresAt())) - Date.now();
             if (remaining <= 0) requireLogin();
             else expiresTimer = setTimeout(trackExpiry, Math.min(remaining, 2147483647));
         }
         function finish(message = '') {
             setBusy(false);
-            if (!services.every(({ui}) => hasSession(ui))) {
+            if (message || !services.every(hasSession)) {
+                for (const ui of services) ui.clearSession();
                 setError(message);
-                showFields();
+                password.focus();
                 return;
             }
             unlocked = true;
@@ -4543,13 +4518,9 @@ const columnUI = (() => {
             }
         }
         async function start() {
-            const checks = services.filter(({ui}) => hasSession(ui));
-            if (!checks.length) { finish(); return; }
+            if (!services.every(hasSession)) { finish(); return; }
             setBusy(true);
-            const results = await Promise.allSettled(checks.map(async ({ui}) => {
-                try { await ui.verifySession(); }
-                catch (e) { ui.clearSession(); throw e; }
-            }));
+            const results = await Promise.allSettled(services.map(ui => ui.verifySession()));
             finish(results.some(result => result.status === 'rejected') ? '저장된 로그인을 확인하지 못했습니다. 다시 로그인해 주세요.' : '');
         }
         form.onsubmit = async event => {
@@ -4557,21 +4528,21 @@ const columnUI = (() => {
             if (fields.disabled || unlocked) return;
             setBusy(true);
             setError('');
-            const keys = [adminKey.value, scheduleField.open && scheduleKey.value ? scheduleKey.value : adminKey.value];
+            let entry = password.value;
             form.reset();
-            const needed = services.map((service, index) => ({...service, key:keys[index]})).filter(({ui}) => !hasSession(ui));
-            const results = await Promise.allSettled(needed.map(({ui,key}) => ui.signIn(key)));
-            const errors = results.flatMap((result, index) =>
-                result.status === 'rejected' ? [needed[index].label + ' · ' + result.reason.message] : []
-            );
-            finish(errors.join('\n'));
+            try {
+                const login = placeAdsUI.signIn(entry);
+                entry = '';
+                await login;
+                await placeScheduleUI.signIn(placeAdsUI.getAdminSession());
+                finish();
+            } catch (error) {
+                finish(error.message || '로그인하지 못했습니다. 다시 시도해 주세요.');
+            }
         };
         dialog.addEventListener('cancel', event => event.preventDefault());
 
-        function signOut() {
-            for (const {ui} of services) ui.clearSession();
-            requireLogin('로그아웃했습니다. 다시 로그인해 주세요.');
-        }
+        function signOut() { requireLogin('로그아웃했습니다. 다시 로그인해 주세요.'); }
         return {start,requireLogin,signOut,isUnlocked:()=>unlocked};
     })();
     dashboardAccess.start();
