@@ -1177,7 +1177,7 @@
   <div class="nb-card">
     <div class="nb-row nb-head">
       <h3>네이버 블로그 작업</h3><span id="nb-connection">연결 안 됨</span>
-      <a class="nb-launch" id="nb-connect" role="button">프로그램 연결</a>
+      <a class="nb-launch" id="nb-connect" role="button" target="_blank" rel="noopener noreferrer">프로그램 연결</a>
       <button type="button" id="nb-refresh">새로고침</button>
       <a id="nb-local" href="http://127.0.0.1:18766/?id=dlaenghks#marketing/naver-blog" target="_blank" rel="noopener noreferrer">이 PC에서 열기 ↗</a>
     </div>
@@ -4099,8 +4099,8 @@ const naverBlogUI = (() => {
   function prepareLaunch() {
     const bytes = crypto.getRandomValues(new Uint8Array(32));
     launchTicket = Array.from(bytes, x => x.toString(16).padStart(2, '0')).join('');
-    const query = new URLSearchParams({v:'1', origin:location.origin, ticket:launchTicket});
-    $('connect').href = 'naverblogwriter://connect?' + query;
+    const query = new URLSearchParams({ticket:launchTicket});
+    $('connect').href = endpoint + '/connect?' + query;
   }
 
   function notice(message, error = false) {
@@ -4274,14 +4274,14 @@ const naverBlogUI = (() => {
     launching = true;
     const version = ++launchVersion;
     updateControls();
-    notice('프로그램 응답을 기다리는 중입니다. 확인 창이 열리면 내용을 확인하세요.');
+    notice('새 탭에서 ‘연결 승인’을 누르면 이 화면에서 작업할 수 있습니다.');
     setTimeout(() => waitForLaunch(version), 0);
   };
 
   async function waitForLaunch(version) {
     let reachable = false;
     try {
-      const deadline = Date.now() + 22000;
+      const deadline = Date.now() + 120000;
       let ready = false;
       while (version === launchVersion && Date.now() < deadline) {
         try { await request('connected', {}, 2000); ready = true; break; }
@@ -4293,8 +4293,8 @@ const naverBlogUI = (() => {
       }
       if (version !== launchVersion) return;
       if (!ready) throw new Error(reachable
-        ? '로컬 서버는 켜져 있지만 프로그램 열기 승인을 받지 못했습니다. ‘프로그램 연결’을 다시 누르거나 ‘이 PC에서 열기’를 이용하세요.'
-        : '브라우저에서 로컬 서버에 닿지 못했습니다. 이 사이트의 로컬 네트워크 권한을 확인하거나 ‘이 PC에서 열기’를 이용하세요.');
+        ? '연결 승인을 받지 못했습니다. 확인 탭에서 승인하거나 ‘프로그램 연결’을 다시 눌러주세요.'
+        : '로컬 프로그램에 접속하지 못했습니다. ‘로컬 대시보드 열기.bat’로 프로그램을 시작하고 이 사이트의 로컬 네트워크 권한을 확인하세요.');
       try { sessionStorage.setItem(storageKey, ticket); } catch (_) {}
       await initialize();
     } catch (error) { notice(error.message, true); }
