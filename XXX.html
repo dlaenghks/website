@@ -1153,9 +1153,9 @@
 #column-view .cl-folder-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:14px}#column-view .cl-folder{padding:18px;text-align:left;min-height:88px;display:flex;flex-direction:column;gap:8px;background:#fff;border:1px solid #dce3eb;border-radius:9px}#column-view .cl-folder strong{font-size:16px}#column-view .cl-folder span{font-size:12px;color:#64748b}#column-view .cl-folder[aria-pressed=true]{border:2px solid #3498db;background:#f0f8ff;padding:17px}
 #column-view .cl-files{display:grid;grid-template-columns:minmax(220px,30%) minmax(0,1fr);gap:14px}#column-view .cl-browser{max-height:390px;min-height:240px;overflow:auto;border:1px solid #e2e8f0;border-radius:5px;margin-top:10px}#column-view .cl-file-row{display:flex;justify-content:space-between;gap:8px;width:100%;border:0;border-radius:0;border-bottom:1px solid #edf2f7;padding:11px;text-align:left;overflow-wrap:anywhere;user-select:none}#column-view .cl-file-row[aria-selected=true]{background:#dceeff;color:#12548a}#column-view .cl-file-row:focus-visible{outline:2px solid #3498db;outline-offset:-2px}#column-view .cl-file-size{white-space:nowrap;color:#94a3b8;font-size:11px}#column-view .cl-path{overflow-wrap:anywhere;line-height:1.7;margin:8px 0;font-weight:600}#column-view textarea{display:block;resize:vertical;width:100%;min-height:280px;border:1px solid #cbd5e1;border-radius:5px;padding:12px;line-height:1.6;font-family:Consolas,'Malgun Gothic',monospace;font-size:13px;margin:10px 0;background:#fff}
 #column-view [hidden],.column-dialog [hidden]{display:none!important}#column-view .cl-tools{position:relative}#column-view .cl-tools-menu{position:absolute;top:calc(100% + 5px);right:0;z-index:35;background:#fff;border:1px solid #cbd5e1;border-radius:7px;box-shadow:0 8px 24px #17314d20;min-width:160px;padding:5px}#column-view .cl-tools-menu button{display:block;width:100%;text-align:left;border:0;padding:10px}#column-view .cl-tools-menu button:hover{background:#eef6ff}#column-view .cl-danger{color:#b42332;border-color:#e8b7bd}#column-view .cl-selection{justify-content:space-between;margin-top:9px}
-#column-view .cl-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:12px}#column-view .cl-form label{display:flex;flex-direction:column;align-items:stretch;gap:6px}#column-view progress{width:100%;height:15px;margin:12px 0 8px}#column-view pre{background:#f7f9fc;border:1px solid #e2e8f0;border-radius:5px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:260px;overflow:auto;padding:12px;min-height:76px;font:12px/1.7 Consolas,'Malgun Gothic',monospace}
+#column-view .cl-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:12px}#column-view .cl-form label{display:flex;flex-direction:column;align-items:stretch;gap:6px}#column-view progress{width:100%;height:15px;margin:12px 0 8px}#column-view pre{background:#f7f9fc;border:1px solid #e2e8f0;border-radius:5px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:260px;overflow:auto;padding:12px;min-height:76px;font:12px/1.7 Consolas,'Malgun Gothic',monospace}
 .column-dialog{border:1px solid #cbd5e1;border-radius:10px;padding:22px;width:min(650px,92vw);max-height:88vh;overflow:auto;color:#334155;font:13px 'Malgun Gothic',sans-serif}.column-dialog::backdrop{background:#172b4d66}.column-dialog h3{margin:0 0 16px}.column-dialog .cl-field{display:grid;grid-template-columns:125px 1fr;gap:12px;align-items:center;margin:10px 0}.column-dialog .cl-import-urls{box-sizing:border-box;display:block;width:100%;margin-top:8px;padding:8px;border:1px solid #cbd5e1;border-radius:5px;resize:vertical;font:inherit}.column-dialog .cl-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}.column-dialog .cl-error{white-space:pre-wrap;color:#b91c1c}
-@media(max-width:800px){#column-view .cl-files{grid-template-columns:1fr}#column-view .cl-form{grid-template-columns:1fr 1fr}#column-view .cl-folder-grid{gap:6px}#column-view .cl-folder{padding:12px}#column-view .cl-folder[aria-pressed=true]{padding:11px}#column-view .cl-folder strong{font-size:14px}.column-dialog .cl-field{grid-template-columns:1fr;gap:4px}#column-view .cl-line input.cl-grow{width:100%}}
+@media(max-width:800px){#column-view .cl-files{grid-template-columns:1fr}#column-view .cl-folder-grid{gap:6px}#column-view .cl-folder{padding:12px}#column-view .cl-folder[aria-pressed=true]{padding:11px}#column-view .cl-folder strong{font-size:14px}.column-dialog .cl-field{grid-template-columns:1fr;gap:4px}#column-view .cl-line input.cl-grow{width:100%}}
 </style>
 <section id="column-view" aria-label="홈페이지 칼럼 게시판">
  <div id="cl-admin-app" hidden>
@@ -1170,7 +1170,7 @@
   <button type="button" class="cl-folder" data-cl-folder="업체 정보" aria-pressed="false"><strong>업체 정보</strong><span>업체별 프롬프트 · 첨부 이미지</span></button>
   <button type="button" class="cl-folder" data-cl-folder="재작성 결과" aria-pressed="false"><strong>재작성 결과</strong><span>작성된 HTML · 이미지완료 글</span></button>
  </div>
- <div class="cl-panel"><div class="cl-line"><h3 style="margin:0">파일 관리</h3><button id="cl-up" type="button">상위 폴더</button><button id="cl-refresh-files" type="button">새로고침</button><button id="cl-schedule-publish" type="button" disabled>업로드 예약</button><a href="https://github.com/dlaenghks/column-publisher/actions" target="_blank" rel="noopener noreferrer">예약 실행 기록</a><div id="cl-tools" class="cl-tools"><button id="cl-more" type="button" aria-haspopup="menu" aria-controls="cl-more-menu" aria-expanded="false">추가 기능 ▾</button><div id="cl-more-menu" class="cl-tools-menu" role="menu" hidden><button id="cl-new-file" role="menuitem" type="button" data-cl-idle>새 파일</button><button id="cl-new-folder" role="menuitem" type="button" data-cl-idle>새 폴더</button><button id="cl-import-blogs" role="menuitem" type="button" data-cl-idle>글 추가</button><button id="cl-new-company" role="menuitem" type="button" data-cl-idle>업체 추가</button><button id="cl-open-folder" role="menuitem" type="button">탐색기로 열기</button></div></div></div>
+ <div class="cl-panel"><div class="cl-line"><h3 style="margin:0">파일 관리</h3><button id="cl-up" type="button">상위 폴더</button><button id="cl-refresh-files" type="button">새로고침</button><div id="cl-tools" class="cl-tools"><button id="cl-more" type="button" aria-haspopup="menu" aria-controls="cl-more-menu" aria-expanded="false">추가 기능 ▾</button><div id="cl-more-menu" class="cl-tools-menu" role="menu" hidden><button id="cl-new-file" role="menuitem" type="button" data-cl-idle>새 파일</button><button id="cl-new-folder" role="menuitem" type="button" data-cl-idle>새 폴더</button><button id="cl-import-blogs" role="menuitem" type="button" data-cl-idle>글 추가</button><button id="cl-new-company" role="menuitem" type="button" data-cl-idle>업체 추가</button><button id="cl-open-folder" role="menuitem" type="button">탐색기로 열기</button></div></div><a href="https://github.com/dlaenghks/column-publisher/actions" target="_blank" rel="noopener noreferrer">예약 실행 기록</a></div>
   <div id="cl-path" class="cl-path">재작성 글</div>
   <div class="cl-line cl-selection"><span class="cl-note">클릭: 선택 · Shift+클릭: 범위 선택 · Ctrl+클릭: 추가 선택 · 폴더: 두 번 클릭하여 열기</span><div class="cl-line"><span id="cl-selected-count" class="cl-note">0개 선택</span><button id="cl-delete-selected" type="button" class="cl-danger" disabled>선택 삭제</button></div></div>
   <div class="cl-files"><div id="cl-file-list" class="cl-browser" role="listbox" aria-multiselectable="true" aria-label="파일·폴더 목록"><p class="cl-note" style="padding:12px">연결 후 파일 목록이 표시됩니다.</p></div><div>
@@ -1182,14 +1182,14 @@
   <div class="cl-form" style="margin-top:15px">
    <label>업체 선택<select id="cl-company" data-cl-idle><option value="">업체를 선택하세요</option></select></label>
    <label>작업 단계<select id="cl-stage" data-cl-idle><option value="text">1단계 · 글 재작성</option><option value="images">2단계 · 이미지 첨부</option><option value="both">1+2단계 · 재작성 후 이미지 첨부</option><option value="upload">3단계 · 게시판 업로드</option><option value="all">1~3단계 · 전체 실행</option><option value="verify">등록 결과 재확인 (재등록 없음)</option></select></label>
+   <label>모델<select id="cl-model" data-cl-idle><option value="">Codex 기본 모델</option></select></label>
    <label>글당 제한 시간(초)<input id="cl-timeout" type="number" min="30" max="7200" value="1200" data-cl-idle></label>
-   <label>모델 (빈칸: 기존 기본값)<input id="cl-model" type="text" data-cl-idle></label>
   </div>
   <p id="cl-company-info" class="cl-note">업체 정보/{업체명}/프롬프트.txt · 첨부용 이미지.txt 자동 연결</p>
   <label class="cl-note" style="margin-bottom:7px"><input id="cl-delete-source" type="checkbox" data-cl-idle>재작성 후 글 삭제 (1단계)</label>
   <label class="cl-note" style="margin-bottom:7px"><input id="cl-delete-published" type="checkbox" data-cl-idle>글 발행 후 폴더 삭제 (3단계)</label>
   <label class="cl-note"><input id="cl-force" type="checkbox" data-cl-idle>1·2단계 완료 작업도 다시 실행 (3단계 중복 등록은 하지 않음)</label>
-  <div class="cl-line" style="margin-top:14px"><button id="cl-start" class="cl-primary" type="button" data-cl-idle>작업 시작</button><button id="cl-stop" type="button" disabled>중지</button><button id="cl-save-options" type="button" data-cl-idle>작업 설정 저장</button><button id="cl-preview" type="button" data-cl-idle>업로드 대상 미리보기</button><button id="cl-results" type="button">결과 폴더 열기</button></div>
+  <div class="cl-line" style="margin-top:14px"><button id="cl-start" class="cl-primary" type="button" data-cl-idle>작업 시작</button><button id="cl-stop" type="button" disabled>중지</button><button id="cl-schedule-publish" type="button" data-cl-idle disabled>업로드 예약</button><button id="cl-save-options" type="button" data-cl-idle>작업 설정 저장</button><button id="cl-preview" type="button" data-cl-idle>업로드 대상 미리보기</button><button id="cl-results" type="button">결과 폴더 열기</button></div>
   <progress id="cl-progress" max="1" value="0" aria-label="작업 진행률"></progress><div id="cl-job-status" role="status">대기 중</div><pre id="cl-log" aria-label="작업 로그">작업을 시작하면 진행 내용이 표시됩니다.</pre>
  </div>
  </div>
@@ -1198,9 +1198,8 @@
 <dialog id="cl-schedule-dialog" class="column-dialog" aria-labelledby="cl-schedule-title">
  <form id="cl-schedule-form">
   <h3 id="cl-schedule-title">업로드 예약</h3>
-  <p id="cl-schedule-file"></p>
-  <label class="cl-field">발행 시각 (한국 시간)<input id="cl-schedule-time" type="datetime-local" required></label>
-  <p class="cl-note">현재 저장된 이미지완료 본문을 비공개 저장소로 전송합니다. GitHub 연결 점검과 발행 활성화가 끝나면 예약 시각이 지난 글부터 발행됩니다.</p>
+  <label class="cl-field">발행 날짜 폴더<select id="cl-schedule-date" required></select></label>
+  <p class="cl-note">재작성 결과의 날짜 폴더 아래에 업체 폴더를 넣으세요. 숫자로 된 이미지완료 TXT를 찾아 한국 시간 오전 8시부터 10분 간격으로 예약합니다.</p>
   <p id="cl-schedule-error" class="cl-error" role="alert"></p>
   <div class="cl-actions"><button id="cl-schedule-cancel" type="button">취소</button><button id="cl-schedule-submit" class="cl-primary" type="submit">예약</button></div>
  </form>
@@ -4004,15 +4003,9 @@ const columnUI = (() => {
  try { if (!token) { const saved = JSON.parse(localStorage.getItem('column-local-connection-v2') || '{}'); endpoint = saved.endpoint || endpoint; token = saved.token || ''; } } catch(e) {}
  try { if (!token) { const saved = JSON.parse(sessionStorage.getItem('column-local-connection') || '{}'); endpoint = saved.endpoint || endpoint; token = saved.token || ''; } } catch(e) {}
  const message = (text, error = false) => { $('job-status').textContent = text; $('job-status').classList.toggle('cl-error', error); };
- function schedulableSelection() {
-  if (selected.size !== 1) return '';
-  const [name] = selected;
-  return name.startsWith('재작성 결과/') && name.endsWith(' - 이미지완료.txt') ? name : '';
- }
  function refreshButtons() {
   root.querySelectorAll('[data-cl-idle]').forEach(b => b.disabled = !adminValidated || !connected || pending || Boolean(state?.job.running));
   $('stop').disabled = !connected || pending || !state?.job.running;
-  $('schedule-publish').disabled = !connected || pending || Boolean(state?.job.running) || !schedulableSelection();
   $('save-file').disabled = !connected || pending || Boolean(state?.job.running) || !file || !dirty;
   $('editor').disabled = !connected || pending || Boolean(state?.job.running) || !file;
   $('delete-selected').disabled = !connected || pending || Boolean(state?.job.running) || !selected.size;
@@ -4078,7 +4071,12 @@ const columnUI = (() => {
    const company = $('company').value || value.options.company;
    $('company').replaceChildren(new Option('업체를 선택하세요', ''), ...value.companies.map(c => new Option(c,c)));
    $('company').value = value.companies.includes(company) ? company : '';
-   for (const name of ['model','timeout','stage']) $(name).value = value.options[name];
+   const model = value.options.model || '';
+   const models = [...new Set((value.models || []).filter(Boolean))];
+   if (model && !models.includes(model)) models.push(model);
+   $('model').replaceChildren(new Option('Codex 기본 모델', ''), ...models.map(name => new Option(name,name)));
+   $('model').value = model;
+   for (const name of ['timeout','stage']) $(name).value = value.options[name];
    $('delete-source').checked = Boolean(value.options.delete_source);
    $('delete-published').checked = Boolean(value.options.delete_published);
    companyInfo();
@@ -4235,30 +4233,34 @@ const columnUI = (() => {
    await list(path); $('create-dialog').close(); message('생성했습니다.');
   } catch(e) { $('create-error').textContent = e.message; } finally { pending = false; submit.disabled = false; refreshButtons(); }
  };
- let scheduledFile = '';
- $('schedule-publish').onclick = () => {
-  scheduledFile = schedulableSelection();
-  if (!scheduledFile) return;
-  if (dirty && file === scheduledFile) { message('파일을 저장한 뒤 예약하세요.', true); return; }
-  $('schedule-file').textContent = scheduledFile;
-  $('schedule-time').value = '';
-  $('schedule-time').min = new Date(Date.now() + 9 * 3600000).toISOString().slice(0,16);
+ $('schedule-publish').onclick = () => perform(async () => {
+  const {dates} = await api('schedule_dates');
+  if (!dates.length) throw new Error('재작성 결과에 오늘 이후의 날짜 폴더를 만드세요. 예: 261230');
+  const current = [...selected,path].map(name => name.match(/^재작성 결과\/([0-9]{6})(?:\/|$)/)?.[1])
+    .find(name => dates.some(date => date.name === name));
+  $('schedule-date').replaceChildren(...dates.map(date => new Option(date.date,date.name)));
+  if (current) $('schedule-date').value = current;
   $('schedule-error').textContent = '';
   $('schedule-dialog').showModal();
- };
+ });
  $('schedule-cancel').onclick = () => $('schedule-dialog').close();
  $('schedule-dialog').addEventListener('cancel', event => { if (pending) event.preventDefault(); });
  $('schedule-form').onsubmit = async event => {
   event.preventDefault();
   if (pending) return;
+  const date = $('schedule-date').value;
+  if (dirty && file?.startsWith('재작성 결과/' + date + '/')) {
+   $('schedule-error').textContent = '편집 중인 파일을 저장한 뒤 예약하세요.';
+   return;
+  }
   pending = true;
   $('schedule-error').textContent = '';
   $('schedule-submit').disabled = $('schedule-cancel').disabled = true;
   refreshButtons();
   try {
-   const result = await api('schedule_publish',{path:scheduledFile,when:$('schedule-time').value},60000);
+   applyState(await api('schedule_publish_date',{date}));
    $('schedule-dialog').close();
-   message('예약 등록 · ' + result.when.slice(0,16).replace('T',' ') + ' (한국 시간) · ' + result.title);
+   schedulePoll();
   } catch(e) {
    $('schedule-error').textContent = e.message;
   } finally {
