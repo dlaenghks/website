@@ -1199,7 +1199,7 @@
  <form id="cl-schedule-form">
   <h3 id="cl-schedule-title">업로드 예약</h3>
   <label class="cl-field">발행 날짜 폴더<select id="cl-schedule-date" required></select></label>
-  <p class="cl-note">재작성 결과의 날짜 폴더 아래에 업체 폴더를 넣으세요. 숫자로 된 이미지완료 TXT를 찾아 한국 시간 오전 8시부터 10분 간격으로 예약합니다.</p>
+  <p class="cl-note">재작성 결과의 날짜 폴더 아래에 업체 폴더를 넣으세요. 숫자로 된 이미지완료 TXT를 찾아 한국 시간 오전 8시부터 10분 간격으로 예약합니다. 모든 글의 예약이 완료되면 폴더에 ‘(등록 완료)’가 붙고, 다음 예약 목록에서 빠집니다.</p>
   <p id="cl-schedule-error" class="cl-error" role="alert"></p>
   <div class="cl-actions"><button id="cl-schedule-cancel" type="button">취소</button><button id="cl-schedule-submit" class="cl-primary" type="submit">예약</button></div>
  </form>
@@ -4089,6 +4089,7 @@ const columnUI = (() => {
   refreshButtons();
  }
  function schedulePoll() { clearTimeout(timer); if (active && connected) timer = setTimeout(poll, state?.job.running ? 1200 : 5000); }
+ let lastFolderRename = '';
  async function poll() {
   if (!active || !connected || !dashboardAccess.isUnlocked()) return;
   const ticket = generation;
@@ -4096,8 +4097,19 @@ const columnUI = (() => {
    const next = await api('state');
    if (ticket === generation) {
     const importFinished = state?.job.kind === 'blog_import' && state.job.running && !next.job.running;
+    const rename = next.job.folderRename;
     applyState(next);
-    if (importFinished && path === '재작성 글') await list(path);
+    if (!rename) lastFolderRename = '';
+    if (rename && rename.from !== lastFolderRename) {
+     lastFolderRename = rename.from;
+     if (file?.startsWith(rename.from + '/')) {
+      file = rename.to + file.slice(rename.from.length);
+      $('editor-name').textContent = file;
+     }
+     if (path === rename.from || path.startsWith(rename.from + '/')) {
+      await list(rename.to + path.slice(rename.from.length));
+     } else if (path === '재작성 결과') await list(path);
+    } else if (importFinished && path === '재작성 글') await list(path);
    }
   }
   catch(e) { if (ticket === generation) { connected = false; refreshButtons(); message(e.message, true); } }
