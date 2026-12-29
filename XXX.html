@@ -1141,6 +1141,90 @@
     <dialog id="pa-confirm" aria-labelledby="pa-confirm-title"><h3 id="pa-confirm-title">실행 내용 확인</h3><p id="pa-confirm-message"></p><div id="pa-confirm-items" hidden></div><div class="pa-actions"><button id="pa-cancel" type="button">취소</button><button id="pa-accept" type="button" class="pa-primary">확인하고 진행</button></div></dialog>
 </section>
 
+    <!-- NAVER_BLOG_PANEL_START -->
+<style>
+#naver-blog-view{display:none;max-width:1200px;padding-bottom:24px;color:#334155;font:13px/1.55 system-ui,sans-serif}
+#naver-blog-view *{box-sizing:border-box}
+#naver-blog-view [hidden]{display:none!important}
+#naver-blog-view .nb-card{border:1px solid #dce3eb;background:#fff;border-radius:9px;padding:16px;margin-bottom:14px}
+#naver-blog-view .nb-row{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+#naver-blog-view h3{font-size:15px;margin:0 0 10px}
+#naver-blog-view .nb-head h3{margin:0}
+#naver-blog-view .nb-note{color:#64748b;margin:8px 0}
+#naver-blog-view button,#naver-blog-view input,#naver-blog-view select,#naver-blog-view textarea{font:inherit;color:inherit}
+#naver-blog-view button,#naver-blog-view input:not([type=checkbox]),#naver-blog-view select{padding:8px 11px;border-radius:6px;border:1px solid #cbd5e1;background:#fff}
+#naver-blog-view button{cursor:pointer}
+#naver-blog-view button:disabled{opacity:.55;cursor:default}
+#naver-blog-view button.nb-primary{background:#2787ca;border-color:#2787ca;color:#fff}
+#naver-blog-view #nb-connection[data-online]{color:#1677b4}
+#naver-blog-view label{display:inline-flex;align-items:center;gap:6px}
+#naver-blog-view .nb-grid{display:grid;grid-template-columns:minmax(220px,1fr) minmax(0,2fr);gap:16px}
+#naver-blog-view ul,#naver-blog-view ol{margin:6px 0;padding-left:24px}
+#naver-blog-view #nb-files{list-style:none;padding:0;max-height:355px;overflow:auto}
+#naver-blog-view #nb-files li{border-bottom:1px solid #e2e8f0;padding:8px 0;display:flex;gap:7px;align-items:flex-start}
+#naver-blog-view #nb-files button{width:100%;text-align:left;overflow-wrap:anywhere}
+#naver-blog-view #nb-files small{display:block;color:#64748b}
+#naver-blog-view textarea,#naver-blog-view pre{width:100%;border:1px solid #dce3eb;border-radius:6px;padding:10px;font:12px/1.65 Consolas,monospace}
+#naver-blog-view textarea{min-height:250px;resize:vertical}
+#naver-blog-view pre{max-height:230px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#f7f9fc}
+#naver-blog-view progress{width:100%;margin-top:8px}
+#naver-blog-view .nb-error{color:#a42333}
+@media(max-width:760px){#naver-blog-view .nb-grid{grid-template-columns:1fr}}
+</style>
+<section id="naver-blog-view" aria-label="네이버 블로그 원고 작업">
+  <div class="nb-card">
+    <div class="nb-row nb-head">
+      <h3>네이버 블로그 작업</h3><span id="nb-connection">연결 안 됨</span>
+      <button type="button" class="nb-primary" id="nb-connect">프로그램 연결</button>
+      <button type="button" id="nb-refresh">새로고침</button>
+    </div>
+    <p id="nb-message" class="nb-note" role="status"></p>
+  </div>
+  <div id="nb-app" hidden>
+    <div class="nb-card">
+      <h3>1단계 · Gemini 원고 생성</h3>
+      <div class="nb-row">
+        <label>업체 <select id="nb-company"></select></label>
+        <label>글 수 <input id="nb-count" type="number" min="1" max="50" step="1" value="3" style="width:76px"></label>
+        <button type="button" id="nb-preview">키워드 미리보기</button>
+        <button type="button" id="nb-generate" class="nb-primary">원고 생성</button>
+      </div>
+      <p class="nb-note">‘통합 (블로그)’에서 X 상태인 키워드를 총검색량이 높은 순서로 선택합니다.</p>
+      <ol id="nb-keywords" hidden></ol>
+    </div>
+    <div class="nb-card">
+      <h3>원고 관리</h3>
+      <div class="nb-grid">
+        <div>
+          <label><input id="nb-all" type="checkbox"> 전체 선택</label>
+          <ul id="nb-files"></ul>
+        </div>
+        <div>
+          <div class="nb-row"><strong id="nb-editor-label">원고를 선택하세요</strong>
+          <label><input type="checkbox" id="nb-processed" disabled> 후처리본</label>
+          <button type="button" id="nb-save" disabled>저장</button></div>
+          <textarea id="nb-editor" aria-label="원고 HTML 편집" spellcheck="false" disabled></textarea>
+          <div class="nb-row" id="nb-review" hidden>
+            <button type="button" id="nb-confirm-saved">네이버에서 저장 확인</button>
+            <button type="button" id="nb-confirm-missing">저장 없음 확인 · 재시도 허용</button>
+          </div>
+        </div>
+      </div>
+      <div class="nb-row">
+        <button type="button" id="nb-postprocess" class="nb-primary">2단계 · 줄바꿈과 문단 나누기</button>
+        <button type="button" id="nb-posting">3단계 · 네이버 임시저장</button>
+      </div>
+    </div>
+    <div class="nb-card">
+      <h3>작업 로그</h3>
+      <div id="nb-status">대기 중</div>
+      <progress id="nb-progress" value="0" max="1" aria-label="작업 진행률"></progress>
+      <pre id="nb-log"></pre>
+    </div>
+  </div>
+</section>
+    <!-- NAVER_BLOG_PANEL_END -->
+
     <!-- COLUMN_PANEL_START -->
 <style>
 #column-view .cl-admin-head{display:flex;justify-content:flex-end;margin-bottom:12px}
@@ -1495,6 +1579,7 @@ function showNewBadgeOnMenu() {
     }
 
     async function initDashboard(isRefresh = false) {
+        if (naverBlogUI.isActive() && isRefresh) { await naverBlogUI.refresh(); return; }
         if (columnUI.isActive() && isRefresh) { await columnUI.refresh(); return; }
         if (placeScheduleUI.isActive() && isRefresh) { await placeScheduleUI.refresh(); return; }
         if (placeAdsActive && isRefresh) { sendPlaceAds('place-ads-refresh'); return; }
@@ -1739,7 +1824,7 @@ function buildSidebar(mode, data, order) {
 
         let keys = (order && order.length > 0) ? order : Object.keys(data || {});
         if (mode === 'marketing') {
-            const fixed = ['네이버 검색량 조회','네이버 공지사항','홈페이지 칼럼 게시판'];
+            const fixed = ['네이버 검색량 조회','네이버 공지사항','홈페이지 칼럼 게시판','네이버 블로그 원고 작업'];
             keys = [...fixed, ...keys.filter(k => !fixed.includes(k) && k !== '네이버 플레이스 일정')];
             fixed.forEach(k => { if (!data[k]) data[k] = []; });
         }
@@ -1777,7 +1862,7 @@ function buildSidebar(mode, data, order) {
 
             const item = document.createElement('a');
             item.className = 'submenu-item';
-            item.href = mode === 'marketing' ? '#marketing/' + ({'홈페이지 칼럼 게시판':'columns','네이버 플레이스 일정':'schedule','네이버 검색량 조회':'keywords','네이버 공지사항':'notices'}[sheetName]) : dashboardRouter.companyHref(mode,sheetName);
+            item.href = mode === 'marketing' ? '#marketing/' + ({'홈페이지 칼럼 게시판':'columns','네이버 블로그 원고 작업':'naver-blog','네이버 플레이스 일정':'schedule','네이버 검색량 조회':'keywords','네이버 공지사항':'notices'}[sheetName]) : dashboardRouter.companyHref(mode,sheetName);
             item.id = `nav-${mode}-${sheetName}`; 
             
             let displayName = sheetName.replace('(파워링크)', '');
@@ -1793,9 +1878,10 @@ function buildSidebar(mode, data, order) {
 
     function selectIntegratedClinic(baseName, sheetNames, isInitialLoad = false, isHistorySkip = false) {
         if (!isInitialLoad && !isHistorySkip) dashboardRouter.record('review',baseName);
-        if (isInitialLoad && (placeScheduleUI.isActive() || columnUI.isActive())) return;
+        if (isInitialLoad && (placeScheduleUI.isActive() || columnUI.isActive() || naverBlogUI.isActive())) return;
         placeScheduleUI.hide();
         columnUI.hide();
+        naverBlogUI.hide();
         if (isInitialLoad && (placeAdsActive || placeScheduleUI.isActive())) return;
         hidePlaceAds();
         document.querySelectorAll('.submenu-item').forEach(el => el.classList.remove('active'));
@@ -1933,7 +2019,7 @@ function buildSidebar(mode, data, order) {
     }
 
     function selectClinic(mode, sheetName, isInitial = false, isHistorySkip = false) {
-        if (isInitial && (columnUI.isActive() || placeScheduleUI.isActive())) return;
+        if (isInitial && (columnUI.isActive() || placeScheduleUI.isActive() || naverBlogUI.isActive())) return;
         if (mode === 'marketing' && sheetName === '네이버 플레이스 일정') { selectPlaceSchedule('',isHistorySkip); return; }
         if (mode === 'place-ads') { selectPlaceAds(sheetName === '__all__' ? '' : sheetName, isHistorySkip); return; }
         hidePlaceAds();
@@ -1995,6 +2081,7 @@ function buildSidebar(mode, data, order) {
     function renderContent(mode, rows, sheetName) {
         placeScheduleUI.hide();
         columnUI.hide();
+        naverBlogUI.hide();
         hidePlaceAds();
         const keywordContainer = document.getElementById('keyword-container');
         const tableContainer = document.getElementById('table-container');
@@ -2019,6 +2106,9 @@ function buildSidebar(mode, data, order) {
 
             if (sheetName === '네이버 검색량 조회') {
                 if(searchView) searchView.style.display = "flex";
+            } else if (sheetName === '네이버 블로그 원고 작업') {
+                document.getElementById('notice-box').style.display = 'none';
+                naverBlogUI.show();
             } else if (sheetName === '홈페이지 칼럼 게시판') {
                 document.getElementById('notice-box').textContent = '로컬 파일 관리 · 글 재작성 · 이미지 첨부 · 홈페이지 게시판 업로드';
                 columnUI.show();
@@ -2885,6 +2975,7 @@ async function checkNoticeBadgeOnStart() {
     function selectPlaceAds(key = '', isHistorySkip = false) {
         placeScheduleUI.hide();
         columnUI.hide();
+        naverBlogUI.hide();
         const entering = !placeAdsActive;
         placeAdsKey = placeAdsCompanies.some(c => c.key === key) ? key : '';
         placeAdsActive = true;
@@ -3990,6 +4081,291 @@ const placeScheduleUI = (() => {
   render();return {show,hide,refresh,expiresAt,signIn,verifySession,clearSession:clear,isActive:()=>active,isEditing:()=>Boolean(historyEdit),finishEdit:finishHistoryEdit,selectedCompany:()=>selectedCompany};
 })();
 
+// NAVER_BLOG_UI_START
+const naverBlogUI = (() => {
+  const root = document.getElementById('naver-blog-view');
+  const $ = name => document.getElementById('nb-' + name);
+  const endpoint = 'http://127.0.0.1:18766';
+  const storageKey = 'naver-blog-local-ticket-v1';
+  let ticket = window.NAVER_BLOG_BOOT || '';
+  try { if (!ticket) ticket = sessionStorage.getItem(storageKey) || ''; } catch (_) {}
+  let session = '', active = false, busy = false, launching = false, timer, launchVersion = 0;
+  let job = {}, files = [], selected = new Set(), editor = null, dirty = false;
+
+  function notice(message, error = false) {
+    $('message').textContent = message;
+    $('message').classList.toggle('nb-error', error);
+  }
+
+  async function request(action, args = {}, timeout = 20000) {
+    const controller = new AbortController();
+    const clock = setTimeout(() => controller.abort(), timeout);
+    try {
+      const response = await fetch(endpoint + '/api', {
+        method: 'POST', credentials: 'omit', cache: 'no-store', signal: controller.signal,
+        headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer ' + ticket},
+        body: JSON.stringify({action, adminSession: session, ...args})
+      });
+      const result = await response.json();
+      if (!response.ok) {
+        if (response.status === 401) session = '';
+        const error = new Error(result.error);
+        error.code = result.code;
+        throw error;
+      }
+      return result;
+    } finally {
+      clearTimeout(clock);
+    }
+  }
+
+  function updateControls() {
+    const connected = Boolean(session);
+    const locked = !connected || busy || job.running;
+    const rows = files.filter(row => selected.has(row.name));
+    $('connection').textContent = connected ? '로컬 연결됨' : '연결 안 됨';
+    $('connection').toggleAttribute('data-online', connected);
+    $('app').hidden = !connected;
+    $('connect').disabled = launching || busy || connected;
+    $('refresh').disabled = launching || busy;
+    for (const key of ['preview', 'generate', 'company', 'count']) $(key).disabled = locked;
+    $('postprocess').disabled = locked || !rows.length || rows.some(r => r.posted) || dirty;
+    $('posting').disabled = locked || !rows.length || rows.some(r => !r.processed || r.posted) || dirty;
+    $('editor').disabled = locked || !editor || editor.readonly;
+    $('save').disabled = $('editor').disabled || !dirty;
+    $('review').hidden = !editor || files.find(row => row.name === editor.name)?.posted !== 'review';
+    $('confirm-saved').disabled = locked;
+    $('confirm-missing').disabled = locked;
+  }
+
+  function applyJob(next) {
+    job = next;
+    $('status').textContent = job.status || '대기 중';
+    $('progress').max = Math.max(job.total || 0, 1);
+    $('progress').value = job.progress || 0;
+    const log = $('log');
+    const lines = (job.logs || []).join('\n');
+    if (log.textContent !== lines) {
+      const follow = log.scrollHeight - log.scrollTop - log.clientHeight < 45;
+      log.textContent = lines;
+      if (follow) log.scrollTop = log.scrollHeight;
+    }
+    updateControls();
+  }
+
+  async function perform(fn) {
+    if (busy) return;
+    busy = true;
+    updateControls();
+    try { await fn(); }
+    catch (error) {
+      notice(error.name === 'AbortError' ? '응답 시간이 초과됐습니다. 새로고침해 확인하세요.' : error.message, true);
+    } finally { busy = false; updateControls(); }
+  }
+
+  function discard() {
+    return !dirty || confirm('저장하지 않은 원고 변경을 버릴까요?');
+  }
+
+  function resetEditor() {
+    editor = null;
+    dirty = false;
+    $('editor-label').textContent = '원고를 선택하세요';
+    $('editor').value = '';
+    $('processed').checked = false;
+    $('processed').disabled = true;
+  }
+
+  function renderList() {
+    const list = $('files');
+    list.replaceChildren();
+    if (!files.length) {
+      const li = document.createElement('li'); li.textContent = '저장된 작업 원고가 없습니다.'; list.append(li);
+    }
+    for (const row of files) {
+      const li = document.createElement('li'), checkbox = document.createElement('input');
+      checkbox.type = 'checkbox'; checkbox.checked = selected.has(row.name);
+      checkbox.setAttribute('aria-label', row.name + ' 선택');
+      checkbox.onchange = () => {
+        if (checkbox.checked) selected.add(row.name); else selected.delete(row.name);
+        $('all').checked = files.every(file => selected.has(file.name)); updateControls();
+      };
+      const button = document.createElement('button'), meta = document.createElement('small');
+      button.type = 'button';
+      button.textContent = row.title || row.name;
+      meta.textContent = [row.keyword, row.processed ? '후처리 완료' : '생성 원고',
+        row.posted === 'saved' ? '임시저장 클릭 완료' : row.posted ? '임시저장 확인 필요' : ''].filter(Boolean).join(' · ');
+      button.append(meta);
+      button.onclick = () => { if (discard()) perform(() => openFile(row, row.processed)); };
+      li.append(checkbox, button); list.append(li);
+    }
+    $('all').checked = files.length > 0 && files.every(row => selected.has(row.name));
+    updateControls();
+  }
+
+  async function loadFiles() {
+    const company = $('company').value;
+    files = company ? (await request('files', {company})).files : [];
+    selected = new Set(files.filter(row => selected.has(row.name)).map(row => row.name));
+    renderList();
+  }
+
+  async function openFile(row, processed) {
+    const company = $('company').value;
+    const result = await request('read', {company, name: row.name, processed});
+    editor = {company, name: row.name, processed, revision: result.revision, readonly: processed && !!row.posted};
+    $('editor-label').textContent = row.name;
+    $('processed').disabled = !row.processed;
+    $('processed').checked = processed;
+    $('editor').value = result.text;
+    dirty = false;
+    updateControls();
+  }
+
+  async function poll() {
+    clearTimeout(timer);
+    if (!active || !session) return;
+    try {
+      const running = job.running;
+      applyJob((await request('status')).job);
+      if (running && !job.running) await loadFiles();
+    } catch (error) {
+      if (!session) notice('프로그램 연결을 다시 확인하세요.', true);
+    }
+    if (active && session) timer = setTimeout(poll, job.running ? 1100 : 5000);
+  }
+
+  async function initialize() {
+    const auth = await request('admin_authorize', {adminToken: placeAdsUI.getAdminSession()}, 61000);
+    session = auth.session;
+    const existing = $('company').value;
+    const {companies} = await request('companies');
+    $('company').replaceChildren(new Option('업체를 선택하세요', ''), ...companies.map(row => new Option(row.name, row.id)));
+    $('company').value = companies.some(row => row.id === existing) ? existing : '';
+    await loadFiles();
+    await poll();
+    notice('작업 폴더 C:\\네이버 블로그');
+  }
+
+  $('connect').onclick = async () => {
+    if (launching || busy || !dashboardAccess.isUnlocked()) return;
+    const bytes = crypto.getRandomValues(new Uint8Array(32));
+    ticket = Array.from(bytes, x => x.toString(16).padStart(2, '0')).join('');
+    const query = new URLSearchParams({v:'1', origin:location.origin, ticket});
+    launching = true;
+    const version = ++launchVersion;
+    updateControls();
+    notice('브라우저의 프로그램 열기와 로컬 연결을 허용하세요.');
+    try {
+      location.assign('naverblogwriter://connect?' + query);
+      const deadline = Date.now() + 90000;
+      let ready = false;
+      while (version === launchVersion && Date.now() < deadline) {
+        try { await request('connected', {}, 2000); ready = true; break; }
+        catch (error) { if (error.code === 'connection_denied') throw error; }
+        await new Promise(resolve => setTimeout(resolve, 700));
+      }
+      if (version !== launchVersion) return;
+      if (!ready) throw new Error('연결하지 못했습니다. 프로그램 연결 등록.bat와 브라우저 허용 여부를 확인하세요.');
+      try { sessionStorage.setItem(storageKey, ticket); } catch (_) {}
+      await initialize();
+    } catch (error) { notice(error.message, true); }
+    finally { launching = false; updateControls(); }
+  };
+
+  function selectionArgs() {
+    const company = $('company').value;
+    if (!company) throw new Error('업체를 선택하세요.');
+    return {company, files: [...selected]};
+  }
+
+  function keywordArgs() {
+    const {company} = selectionArgs();
+    const count = $('count').valueAsNumber;
+    if (!Number.isInteger(count) || count < 1 || count > 50) throw new Error('글 수는 1~50 사이에서 선택하세요.');
+    return {company, count};
+  }
+
+  async function start(action, args) {
+    const result = await request(action, args);
+    applyJob(result.job);
+    notice('');
+    await poll();
+  }
+
+  $('company').onfocus = () => { $('company').dataset.previous = $('company').value; };
+  $('company').onchange = () => {
+    if (!discard()) { $('company').value = $('company').dataset.previous || ''; return; }
+    $('company').dataset.previous = $('company').value;
+    selected.clear(); resetEditor(); $('keywords').hidden = true;
+    perform(loadFiles);
+  };
+  $('count').oninput = () => { $('keywords').hidden = true; };
+  $('all').onchange = () => {
+    selected = new Set($('all').checked ? files.map(row => row.name) : []);
+    renderList();
+  };
+  $('preview').onclick = () => perform(async () => {
+    const result = await request('preview', keywordArgs());
+    $('keywords').replaceChildren(...result.rows.map(row => {
+      const li = document.createElement('li');
+      li.textContent = row.keyword + ' · ' + row.volume.toLocaleString('ko-KR');
+      return li;
+    }));
+    $('keywords').hidden = !result.rows.length;
+    notice(result.available ? 'X 상태 키워드 ' + result.available + '개' : '이 업체에 X 상태 키워드가 없습니다. 순위표와 계정표의 ID를 확인하세요.');
+  });
+  $('generate').onclick = () => perform(() => start('generate', keywordArgs()));
+  $('postprocess').onclick = () => perform(async () => {
+    resetEditor();
+    await start('postprocess', selectionArgs());
+  });
+  $('posting').onclick = () => {
+    if (!confirm('선택한 원고 ' + selected.size + '개를 네이버 블로그에 임시저장할까요?')) return;
+    perform(() => start('posting', selectionArgs()));
+  };
+  $('processed').onchange = () => {
+    if (!editor) return;
+    const next = $('processed').checked;
+    if (!discard()) { $('processed').checked = editor.processed; return; }
+    const row = files.find(row => row.name === editor.name);
+    if (row) perform(() => openFile(row, next));
+  };
+  $('editor').oninput = () => { dirty = true; updateControls(); };
+  $('save').onclick = () => perform(async () => {
+    const result = await request('save', {...editor, text: $('editor').value});
+    editor.revision = result.revision; dirty = false; notice('원고를 저장했습니다.');
+  });
+  async function resolvePosting(saved) {
+    if (!editor || dirty) return;
+    const prompt = saved ? '네이버 임시저장 목록에서 이 원고가 저장된 것을 확인하셨나요?'
+      : '네이버 임시저장 목록에 이 원고가 없는 것을 확인하셨나요? 확인하면 다시 실행할 수 있습니다.';
+    if (!confirm(prompt)) return;
+    const name = editor.name;
+    await request('resolve_post', {company: editor.company, name, saved});
+    await loadFiles();
+    await openFile(files.find(row => row.name === name), true);
+  }
+  $('confirm-saved').onclick = () => perform(() => resolvePosting(true));
+  $('confirm-missing').onclick = () => perform(() => resolvePosting(false));
+  function refresh() {
+    return perform(async () => {
+      if (session) { await loadFiles(); await poll(); }
+      else if (ticket) { await request('connected', {}, 3000); await initialize(); }
+      else notice('프로그램 연결을 눌러주세요.');
+    });
+  }
+  $('refresh').onclick = refresh;
+  window.addEventListener('beforeunload', event => { if (dirty) event.preventDefault(); });
+  return {
+    show() { active = true; root.style.display = 'block'; updateControls(); if (ticket) refresh(); },
+    hide() { active = false; root.style.display = 'none'; clearTimeout(timer); launchVersion++; },
+    refresh,
+    isActive: () => active
+  };
+})();
+// NAVER_BLOG_UI_END
+
 // COLUMN_UI_START
 const columnUI = (() => {
  'use strict';
@@ -4385,7 +4761,7 @@ const columnUI = (() => {
     const dashboardRouter = (() => {
         const paths={review:'reviews',rank:'rankings','place-ads':'place-ads','place-schedule':'place-schedule',power:'powerlink',integrated:'search',marketing:'marketing',bookmark:'favorites'};
         const titles={review:'플레이스 리뷰',rank:'플레이스 순위','place-ads':'플레이스 광고','place-schedule':'플레이스 일정',power:'파워링크 광고',integrated:'통합검색 노출',marketing:'마케팅 도구',bookmark:'즐겨찾기'};
-        const features={keywords:'네이버 검색량 조회',notices:'네이버 공지사항',columns:'홈페이지 칼럼 게시판'};
+        const features={keywords:'네이버 검색량 조회',notices:'네이버 공지사항',columns:'홈페이지 칼럼 게시판','naver-blog':'네이버 블로그 원고 작업'};
         const companySeed=/*DASHBOARD_COMPANY_IDS*/[["2094b02b0d255d89"],["0852802380ed96ed"],["8ab9cfb5637b55bf","22f474328d160688"],["9cb231dfc138bade","5629694154d8a916"],["847f7296f1ee77bc"],["bfc167c71f22fab9"],["785a3d48b30341f2"],["b334992fc887ebd7","d2f076853e8068b3"],["747ee34015fa50b3"],["b43f0892575c9a78"],["012296f92ff91b47"],["004bdcd8434d5ebd"],["b8b38d6d6087ea16"],["e43560a713e659d1"]];
         const seedIds=new Map(companySeed.flatMap((entry,index)=>(Array.isArray(entry)?entry:[entry]).map(digest=>[digest,'company_'+(index+1)])));
         let current=null,epoch=0,rendering=0,boot=null,lastHref='',scheduled=false,started=false;
@@ -4484,7 +4860,7 @@ const columnUI = (() => {
             }else for(const item of list){
                 const route={mode,...(item.feature?{feature:item.feature}:{company:item.company})};
                 const descriptions={review:'리뷰 모아보기',rank:'순위 추이 확인',power:'광고 성과 확인',integrated:'노출 기록 확인'};
-                const tools={keywords:'키워드별 검색량을 확인하세요',notices:'최근 공지사항을 확인하세요',schedule:'업체별 일정과 메모를 관리하세요',columns:'원문과 업체 정보를 관리하고 홈페이지 칼럼을 작성하세요'};
+                const tools={keywords:'키워드별 검색량을 확인하세요',notices:'최근 공지사항을 확인하세요',schedule:'업체별 일정과 메모를 관리하세요',columns:'원문과 업체 정보를 관리하고 홈페이지 칼럼을 작성하세요','naver-blog':'키워드 선정부터 원고 생성, 후처리, 네이버 임시저장까지'};
                 const a=menuCard(mode,item.name,item.feature?tools[item.feature]:descriptions[mode]||'상세 내용 보기');
                 a.href=href(route);a.onclick=e=>linkClick(e,()=>navigate(route));links.append(a);
             }
