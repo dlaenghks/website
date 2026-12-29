@@ -1152,12 +1152,10 @@
 #naver-blog-view .nb-head h3{margin:0}
 #naver-blog-view .nb-note{color:#64748b;margin:8px 0}
 #naver-blog-view button,#naver-blog-view input,#naver-blog-view select,#naver-blog-view textarea{font:inherit;color:inherit}
-#naver-blog-view button,#naver-blog-view input:not([type=checkbox]),#naver-blog-view select,#naver-blog-view .nb-launch{padding:8px 11px;border-radius:6px;border:1px solid #cbd5e1;background:#fff}
+#naver-blog-view button,#naver-blog-view input:not([type=checkbox]),#naver-blog-view select{padding:8px 11px;border-radius:6px;border:1px solid #cbd5e1;background:#fff}
 #naver-blog-view button{cursor:pointer}
 #naver-blog-view button:disabled{opacity:.55;cursor:default}
-#naver-blog-view button.nb-primary,#naver-blog-view .nb-launch{background:#2787ca;border-color:#2787ca;color:#fff}
-#naver-blog-view .nb-launch{text-decoration:none}
-#naver-blog-view .nb-launch[aria-disabled=true]{opacity:.55;cursor:default}
+#naver-blog-view button.nb-primary{background:#2787ca;border-color:#2787ca;color:#fff}
 #naver-blog-view #nb-connection[data-online]{color:#1677b4}
 #naver-blog-view label{display:inline-flex;align-items:center;gap:6px}
 #naver-blog-view .nb-grid{display:grid;grid-template-columns:minmax(220px,1fr) minmax(0,2fr);gap:16px}
@@ -1177,7 +1175,7 @@
   <div class="nb-card">
     <div class="nb-row nb-head">
       <h3>네이버 블로그 작업</h3><span id="nb-connection">연결 안 됨</span>
-      <a class="nb-launch" id="nb-connect" role="button" target="_blank" rel="noopener noreferrer">프로그램 연결</a>
+      <button type="button" class="nb-primary" id="nb-connect">프로그램 연결</button>
       <button type="button" id="nb-refresh">새로고침</button>
       <a id="nb-local" href="http://127.0.0.1:18766/?id=dlaenghks#marketing/naver-blog" target="_blank" rel="noopener noreferrer">이 PC에서 열기 ↗</a>
     </div>
@@ -4092,15 +4090,12 @@ const naverBlogUI = (() => {
   const storageKey = 'naver-blog-local-ticket-v1';
   let ticket = window.NAVER_BLOG_BOOT || '';
   try { if (!ticket) ticket = sessionStorage.getItem(storageKey) || ''; } catch (_) {}
-  let session = '', active = false, busy = false, launching = false, timer, launchVersion = 0;
-  let launchTicket = '';
+  let session = '', active = false, busy = false, timer;
   let job = {}, files = [], selected = new Set(), editor = null, dirty = false;
 
-  function prepareLaunch() {
+  function newTicket() {
     const bytes = crypto.getRandomValues(new Uint8Array(32));
-    launchTicket = Array.from(bytes, x => x.toString(16).padStart(2, '0')).join('');
-    const query = new URLSearchParams({ticket:launchTicket});
-    $('connect').href = endpoint + '/connect?' + query;
+    return Array.from(bytes, x => x.toString(16).padStart(2, '0')).join('');
   }
 
   function notice(message, error = false) {
@@ -4137,9 +4132,9 @@ const naverBlogUI = (() => {
     $('connection').textContent = connected ? '로컬 연결됨' : '연결 안 됨';
     $('connection').toggleAttribute('data-online', connected);
     $('app').hidden = !connected;
-    $('connect').setAttribute('aria-disabled', String(launching || busy || connected));
+    $('connect').disabled = busy || connected;
     $('local').hidden = location.origin === endpoint;
-    $('refresh').disabled = launching || busy;
+    $('refresh').disabled = busy;
     for (const key of ['preview', 'generate', 'company', 'count']) $(key).disabled = locked;
     $('postprocess').disabled = locked || !rows.length || rows.some(r => r.posted) || dirty;
     $('posting').disabled = locked || !rows.length || rows.some(r => !r.processed || r.posted) || dirty;
@@ -4248,7 +4243,19 @@ const naverBlogUI = (() => {
   }
 
   async function initialize() {
-    const auth = await request('admin_authorize', {adminToken: placeAdsUI.getAdminSession()}, 61000);
+    const adminToken = placeAdsUI.getAdminSession();
+    if (!adminToken || !dashboardAccess.isUnlocked()) throw new Error('대시보드에 먼저 로그인하세요.');
+    const local = Boolean(window.NAVER_BLOG_BOOT);
+    if (!ticket) ticket = local ? window.NAVER_BLOG_BOOT : newTicket();
+    let auth;
+    try {
+      auth = await request(local ? 'admin_authorize' : 'connect_admin', {adminToken}, 61000);
+    } catch (error) {
+      if (error instanceof TypeError) {
+        throw new Error('로컬 프로그램에 연결할 수 없습니다. 로컬 대시보드 열기.bat로 시작하고 Chrome이 로컬 네트워크 권한을 요청하면 허용하세요.');
+      }
+      throw error;
+    }
     session = auth.session;
     const existing = $('company').value;
     const {companies} = await request('companies');
@@ -4256,56 +4263,16 @@ const naverBlogUI = (() => {
     $('company').value = companies.some(row => row.id === existing) ? existing : '';
     await loadFiles();
     await poll();
+    if (!local) {
+      try { sessionStorage.setItem(storageKey, ticket); } catch (_) {}
+    }
     notice('작업 폴더 C:\\네이버 블로그');
   }
 
-  $('connect').onclick = event => {
-    if (launching || busy || session || !dashboardAccess.isUnlocked()) {
-      event.preventDefault();
-      return;
-    }
-    if (location.origin === endpoint && window.NAVER_BLOG_BOOT) {
-      event.preventDefault();
-      ticket = window.NAVER_BLOG_BOOT;
-      refresh();
-      return;
-    }
-    ticket = launchTicket;
-    launching = true;
-    const version = ++launchVersion;
-    updateControls();
-    notice('새 탭에서 ‘연결 승인’을 누르면 이 화면에서 작업할 수 있습니다.');
-    setTimeout(() => waitForLaunch(version), 0);
-  };
-
-  async function waitForLaunch(version) {
-    let reachable = false;
-    try {
-      const deadline = Date.now() + 120000;
-      let ready = false;
-      while (version === launchVersion && Date.now() < deadline) {
-        try { await request('connected', {}, 2000); ready = true; break; }
-        catch (error) {
-          if (error.code === 'connection_denied') throw new Error('프로그램에서 연결을 거절했습니다.');
-          if (error.code === 'connection_required') reachable = true;
-        }
-        await new Promise(resolve => setTimeout(resolve, 700));
-      }
-      if (version !== launchVersion) return;
-      if (!ready) throw new Error(reachable
-        ? '연결 승인을 받지 못했습니다. 확인 탭에서 승인하거나 ‘프로그램 연결’을 다시 눌러주세요.'
-        : '로컬 프로그램에 접속하지 못했습니다. ‘로컬 대시보드 열기.bat’로 프로그램을 시작하고 이 사이트의 로컬 네트워크 권한을 확인하세요.');
-      try { sessionStorage.setItem(storageKey, ticket); } catch (_) {}
-      await initialize();
-    } catch (error) { notice(error.message, true); }
-    finally {
-      if (version === launchVersion) {
-        launching = false;
-        prepareLaunch();
-        updateControls();
-      }
-    }
-  }
+  $('connect').onclick = () => perform(async () => {
+    notice('관리자 로그인과 로컬 프로그램 연결을 확인 중입니다.');
+    await initialize();
+  });
 
   function selectionArgs() {
     const company = $('company').value;
@@ -4385,15 +4352,15 @@ const naverBlogUI = (() => {
   function refresh() {
     return perform(async () => {
       if (session) { await loadFiles(); await poll(); }
-      else if (ticket) { await request('connected', {}, 3000); await initialize(); }
+      else if (ticket) await initialize();
       else notice('프로그램 연결을 눌러주세요.');
     });
   }
   $('refresh').onclick = refresh;
   window.addEventListener('beforeunload', event => { if (dirty) event.preventDefault(); });
   return {
-    show() { active = true; root.style.display = 'block'; if (!launching) prepareLaunch(); updateControls(); if (ticket && !launching) refresh(); },
-    hide() { active = false; root.style.display = 'none'; clearTimeout(timer); launching = false; launchVersion++; },
+    show() { active = true; root.style.display = 'block'; updateControls(); if (ticket) refresh(); },
+    hide() { active = false; root.style.display = 'none'; clearTimeout(timer); },
     refresh,
     isActive: () => active
   };
