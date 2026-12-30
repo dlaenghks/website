@@ -1255,13 +1255,13 @@
       </div>
       <div class="nb-row">
         <button type="button" id="nb-postprocess" class="nb-primary">2단계 · 줄바꿈과 문단 나누기</button>
-        <button type="button" id="nb-posting">3단계 · 네이버 임시저장</button>
-        <button type="button" id="nb-html-convert">4단계 · HTML 변환</button>
+        <button type="button" id="nb-html-convert">3단계 · HTML 변환</button>
+        <button type="button" id="nb-posting">4단계 · 네이버 임시저장</button>
       </div>
     </div>
     <div class="nb-card">
       <h3>작업 로그</h3>
-      <div id="nb-status">대기 중</div>
+      <div class="nb-row"><div id="nb-status" role="status">대기 중</div><button type="button" id="nb-stop" disabled>작업 종료</button></div>
       <progress id="nb-progress" value="0" max="1" aria-label="작업 진행률"></progress>
       <pre id="nb-log"></pre>
     </div>
@@ -1332,6 +1332,10 @@
 #column-view .cl-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:12px}#column-view .cl-form label{display:flex;flex-direction:column;align-items:stretch;gap:6px}#column-view progress{width:100%;height:15px;margin:12px 0 8px}#column-view pre{background:#f7f9fc;border:1px solid #e2e8f0;border-radius:5px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:260px;overflow:auto;padding:12px;min-height:76px;font:12px/1.7 Consolas,'Malgun Gothic',monospace}
 .column-dialog{border:1px solid #cbd5e1;border-radius:10px;padding:22px;width:min(650px,92vw);max-height:88vh;overflow:auto;color:#334155;font:13px 'Malgun Gothic',sans-serif}.column-dialog::backdrop{background:#172b4d66}.column-dialog h3{margin:0 0 16px}.column-dialog .cl-field{display:grid;grid-template-columns:125px 1fr;gap:12px;align-items:center;margin:10px 0}.column-dialog .cl-import-urls{box-sizing:border-box;display:block;width:100%;margin-top:8px;padding:8px;border:1px solid #cbd5e1;border-radius:5px;resize:vertical;font:inherit}.column-dialog .cl-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}.column-dialog .cl-error{white-space:pre-wrap;color:#b91c1c}
 @media(max-width:800px){#column-view .cl-files{grid-template-columns:1fr}#column-view .cl-folder-grid{gap:6px}#column-view .cl-folder{padding:12px}#column-view .cl-folder[aria-pressed=true]{padding:11px}#column-view .cl-folder strong{font-size:14px}.column-dialog .cl-field{grid-template-columns:1fr;gap:4px}#column-view .cl-line input.cl-grow{width:100%}}
+.column-dialog.cl-editor-dialog{box-sizing:border-box;width:min(1120px,96vw);max-height:94vh;padding:16px}
+.cl-editor-dialog header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.cl-editor-dialog header strong{overflow-wrap:anywhere}
+.cl-editor-dialog textarea{box-sizing:border-box;display:block;width:100%;height:65vh;min-height:180px;margin:12px 0;padding:12px;border:1px solid #cbd5e1;border-radius:5px;resize:vertical;font:14px/1.65 Consolas,'Malgun Gothic',monospace}
 </style>
 <section id="column-view" aria-label="홈페이지 칼럼 게시판">
  <div id="cl-admin-app" hidden>
@@ -1350,8 +1354,9 @@
   <div id="cl-path" class="cl-path">재작성 글</div>
   <div class="cl-line cl-selection"><span class="cl-note">클릭: 선택 · Shift+클릭: 범위 선택 · Ctrl+클릭: 추가 선택 · 폴더: 두 번 클릭하여 열기</span><div class="cl-line"><span id="cl-selected-count" class="cl-note">0개 선택</span><button id="cl-delete-selected" type="button" class="cl-danger" disabled>선택 삭제</button></div></div>
   <div class="cl-files"><div id="cl-file-list" class="cl-browser" role="listbox" aria-multiselectable="true" aria-label="파일·폴더 목록"><p class="cl-note" style="padding:12px">연결 후 파일 목록이 표시됩니다.</p></div><div>
-   <div class="cl-line"><strong id="cl-editor-name">파일을 선택하세요</strong><span id="cl-dirty" class="cl-note"></span></div><textarea id="cl-editor" aria-label="파일 내용" spellcheck="false" disabled></textarea>
-   <div class="cl-line"><button id="cl-save-file" class="cl-primary" type="button" disabled>파일 저장</button><span class="cl-note">UTF-8로 저장 · 기존 내용은 작업 폴더의 .수정백업에 보관</span></div>
+   <div class="cl-line"><strong id="cl-editor-name">파일을 선택하세요</strong><span id="cl-dirty" class="cl-note"></span><button id="cl-enlarge-editor" type="button" hidden>크게 보기</button></div>
+   <div id="cl-editor-inline"><textarea id="cl-editor" aria-label="파일 내용" spellcheck="false" disabled></textarea></div>
+   <div id="cl-save-inline" class="cl-line"><button id="cl-save-file" class="cl-primary" type="button" disabled>파일 저장</button><span class="cl-note">UTF-8로 저장 · 기존 내용은 작업 폴더의 .수정백업에 보관</span></div>
   </div></div>
  </div>
  <div class="cl-panel"><div class="cl-line"><h3 style="margin:0">작업 실행</h3><button id="cl-refresh-companies" type="button">업체 새로고침</button><button id="cl-site" type="button" data-cl-idle>업체별 게시판 설정</button></div>
@@ -1371,13 +1376,19 @@
  </div>
 </section>
 <dialog id="cl-create-dialog" class="column-dialog"><form id="cl-create-form"><h3 id="cl-create-title">새 파일</h3><label class="cl-field">이름<input id="cl-create-name" required maxlength="140" autocomplete="off"></label><label id="cl-extension-field" class="cl-field">확장자<select id="cl-create-extension" aria-label="새 파일 확장자"><option value=".txt" selected>.txt (텍스트)</option><option value=".html">.html (HTML)</option><option value=".json">.json (JSON)</option><option value=".md">.md (Markdown)</option></select></label><p id="cl-create-hint" class="cl-note"></p><p id="cl-create-error" class="cl-error" role="alert"></p><div class="cl-actions"><button id="cl-create-cancel" type="button">취소</button><button class="cl-primary" type="submit">만들기</button></div></form></dialog>
+<dialog id="cl-editor-dialog" class="column-dialog cl-editor-dialog" aria-label="파일 크게 보기">
+ <header><strong id="cl-editor-dialog-name"></strong><button id="cl-editor-close" type="button">닫기</button></header>
+ <div id="cl-editor-expanded"></div>
+ <p id="cl-editor-error" class="cl-error" role="alert"></p>
+ <div id="cl-save-expanded" class="cl-actions"></div>
+</dialog>
 <dialog id="cl-schedule-dialog" class="column-dialog" aria-labelledby="cl-schedule-title">
  <form id="cl-schedule-form">
   <h3 id="cl-schedule-title">업로드 예약</h3>
   <label class="cl-field">발행 날짜 폴더<select id="cl-schedule-date" required></select></label>
   <p class="cl-note">재작성 결과의 날짜 폴더 아래에 업체 폴더를 넣으세요. 숫자로 된 이미지완료 TXT를 찾아 한국 시간 오전 8시부터 10분 간격으로 예약합니다. 모든 글의 예약이 완료되면 폴더에 ‘(등록 완료)’가 붙고, 다음 예약 목록에서 빠집니다.</p>
   <p id="cl-schedule-error" class="cl-error" role="alert"></p>
-  <div class="cl-actions"><button id="cl-schedule-cancel" type="button">취소</button><button id="cl-schedule-submit" class="cl-primary" type="submit">예약</button></div>
+  <div class="cl-actions"><button id="cl-schedule-cancel" type="button">취소</button><button id="cl-schedule-all" type="button">전체 진행</button><button id="cl-schedule-submit" class="cl-primary" type="submit">예약</button></div>
  </form>
 </dialog>
 <dialog id="cl-import-dialog" class="column-dialog" aria-labelledby="cl-import-title">
@@ -4233,9 +4244,13 @@ const naverBlogUI = (() => {
     $('postprocess').disabled = locked || !rows.length || rows.some(r => r.posted) || dirty;
     $('posting').disabled = locked || !rows.length || rows.some(r => !r.processed || r.posted) || dirty;
     $('html-convert').disabled = locked || !rows.length || dirty;
+    $('stop').disabled = !connected || busy || !job.running || job.stopping;
+    $('stop').textContent = job.stopping ? '종료 중…' : '작업 종료';
     $('editor').disabled = locked || !editor || editor.readonly;
     $('save').disabled = $('editor').disabled || !dirty;
-    $('review').hidden = !editor || files.find(row => row.name === editor.name)?.posted !== 'review';
+    const reviewStatus = editor && files.find(row => row.name === editor.name)?.posted;
+    $('review').hidden = reviewStatus !== 'review' && reviewStatus !== 'saved';
+    $('confirm-missing').hidden = reviewStatus !== 'review';
     $('confirm-saved').disabled = locked;
     $('confirm-missing').disabled = locked;
   }
@@ -4310,6 +4325,7 @@ const naverBlogUI = (() => {
   async function loadFiles() {
     const company = $('company').value;
     files = company ? (await request('files', {company})).files : [];
+    if (editor && !files.some(row => row.name === editor.name)) resetEditor();
     selected = new Set(files.filter(row => selected.has(row.name)).map(row => row.name));
     renderList();
   }
@@ -4614,6 +4630,13 @@ const naverBlogUI = (() => {
     perform(() => start('posting', selectionArgs()));
   };
   $('html-convert').onclick = () => perform(() => start('html_convert', selectionArgs()));
+  $('stop').onclick = () => perform(async () => {
+    const result = await request('stop');
+    const wasRunning = job.running;
+    applyJob(result.job);
+    if (wasRunning && !job.running) await loadFiles();
+    await poll();
+  });
   $('processed').onchange = () => {
     if (!editor) return;
     const next = $('processed').checked;
@@ -4634,7 +4657,8 @@ const naverBlogUI = (() => {
     const name = editor.name;
     await request('resolve_post', {company: editor.company, name, saved});
     await loadFiles();
-    await openFile(files.find(row => row.name === name), true);
+    const row = files.find(row => row.name === name);
+    if (row) await openFile(row, row.processed);
   }
   $('confirm-saved').onclick = () => perform(() => resolvePosting(true));
   $('confirm-missing').onclick = () => perform(() => resolvePosting(false));
@@ -4668,12 +4692,18 @@ const columnUI = (() => {
  let adminToken = null, adminTicket = '', adminValidated = false;
  try { if (!token) { const saved = JSON.parse(localStorage.getItem('column-local-connection-v2') || '{}'); endpoint = saved.endpoint || endpoint; token = saved.token || ''; } } catch(e) {}
  try { if (!token) { const saved = JSON.parse(sessionStorage.getItem('column-local-connection') || '{}'); endpoint = saved.endpoint || endpoint; token = saved.token || ''; } } catch(e) {}
- const message = (text, error = false) => { $('job-status').textContent = text; $('job-status').classList.toggle('cl-error', error); };
+ const message = (text, error = false) => {
+  $('job-status').textContent = text;
+  $('job-status').classList.toggle('cl-error', error);
+  if ($('editor-dialog').open) $('editor-error').textContent = text;
+ };
  function refreshButtons() {
   root.querySelectorAll('[data-cl-idle]').forEach(b => b.disabled = !adminValidated || !connected || pending || Boolean(state?.job.running));
   $('stop').disabled = !connected || pending || !state?.job.running;
   $('save-file').disabled = !connected || pending || Boolean(state?.job.running) || !file || !dirty;
   $('editor').disabled = !connected || pending || Boolean(state?.job.running) || !file;
+  $('enlarge-editor').hidden = !file?.startsWith('재작성 결과/');
+  $('enlarge-editor').disabled = $('editor').disabled;
   $('delete-selected').disabled = !connected || pending || Boolean(state?.job.running) || !selected.size;
   $('connected').textContent = connected ? '로컬 연결됨' : '연결 안 됨';
   $('connected').classList.toggle('cl-online', connected);
@@ -4686,7 +4716,7 @@ const columnUI = (() => {
   $('site-password').value = ''; $('root').value = 'C:\\홈페이지 HTML 글';
   clearEditor(); selected.clear(); items = []; state = null;
   $('file-list').replaceChildren(); $('log').textContent = ''; $('company').replaceChildren(new Option('업체를 선택하세요','')); $('job-status').textContent = '관리자 로그인 필요';
-  for (const id of ['site-dialog','create-dialog','delete-dialog','import-dialog','schedule-dialog']) if ($(id).open) $(id).close();
+  for (const id of ['site-dialog','create-dialog','delete-dialog','import-dialog','schedule-dialog','editor-dialog']) if ($(id).open) $(id).close();
   refreshButtons();
  }
  async function authorizeLocal() {
@@ -4755,7 +4785,7 @@ const columnUI = (() => {
   refreshButtons();
  }
  function schedulePoll() { clearTimeout(timer); if (active && connected) timer = setTimeout(poll, state?.job.running ? 1200 : 5000); }
- let lastFolderRename = '';
+ let lastFolderRenames = '';
  async function poll() {
   if (!active || !connected || !dashboardAccess.isUnlocked()) return;
   const ticket = generation;
@@ -4763,19 +4793,20 @@ const columnUI = (() => {
    const next = await api('state');
    if (ticket === generation) {
     const importFinished = state?.job.kind === 'blog_import' && state.job.running && !next.job.running;
-    const rename = next.job.folderRename;
+    const renames = next.job.folderRenames || (next.job.folderRename ? [next.job.folderRename] : []);
     applyState(next);
-    if (!rename) lastFolderRename = '';
-    if (rename && rename.from !== lastFolderRename) {
-     lastFolderRename = rename.from;
-     if (file?.startsWith(rename.from + '/')) {
-      file = rename.to + file.slice(rename.from.length);
-      $('editor-name').textContent = file;
+    const renameKey = JSON.stringify(renames);
+    if (renames.length && renameKey !== lastFolderRenames) {
+     const current = renames.find(({from}) => path === from || path.startsWith(from + '/'));
+     const opened = renames.find(({from}) => file?.startsWith(from + '/'));
+     if (opened) {
+      file = opened.to + file.slice(opened.from.length);
+      $('editor-name').textContent = $('editor-dialog-name').textContent = file;
      }
-     if (path === rename.from || path.startsWith(rename.from + '/')) {
-      await list(rename.to + path.slice(rename.from.length));
-     } else if (path === '재작성 결과') await list(path);
+     if (current) await list(current.to + path.slice(current.from.length));
+     else if (path === '재작성 결과') await list(path);
     } else if (importFinished && path === '재작성 글') await list(path);
+    lastFolderRenames = renameKey;
    }
   }
   catch(e) { if (ticket === generation) { connected = false; refreshButtons(); message(e.message, true); } }
@@ -4896,6 +4927,27 @@ const columnUI = (() => {
   if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'a') { event.preventDefault(); selected = new Set(items.map(item => path + '/' + item.name)); renderSelection(); }
  });
  $('results').onclick = () => perform(() => api('open_folder',{path:'재작성 결과'}));
+ function enlargeEditor() {
+  const dialog = $('editor-dialog'), editor = $('editor');
+  if (dialog.open || editor.disabled || !file?.startsWith('재작성 결과/')) return;
+  const scroll = editor.scrollTop;
+  $('editor-dialog-name').textContent = file;
+  $('editor-error').textContent = '';
+  $('editor-expanded').append(editor);
+  $('save-expanded').append($('save-file'));
+  dialog.showModal();
+  editor.focus({preventScroll:true});
+  editor.scrollTop = scroll;
+ }
+ $('enlarge-editor').onclick = enlargeEditor;
+ $('editor').onclick = enlargeEditor;
+ $('editor-close').onclick = () => $('editor-dialog').close();
+ $('editor-dialog').addEventListener('close', () => {
+  const editor = $('editor'), scroll = editor.scrollTop;
+  $('editor-inline').append(editor);
+  $('save-inline').prepend($('save-file'));
+  editor.scrollTop = scroll;
+ });
  $('editor').oninput = () => { dirty = true; $('dirty').textContent = '저장하지 않은 변경'; refreshButtons(); };
  $('save-file').onclick = () => perform(async () => { const value = await api('write',{path:file,text:$('editor').value,revision}); revision = value.revision; dirty = false; $('dirty').textContent = '저장됨'; message('파일을 저장했습니다.'); await list(path); });
  function showCreate(kind) { closeMore(); createKind = kind; $('create-title').textContent = {file:'새 파일',folder:'새 폴더',company:'업체 추가'}[kind]; $('create-name').value = ''; $('create-extension').value = '.txt'; $('extension-field').hidden = kind !== 'file'; $('create-error').textContent = ''; $('create-hint').textContent = kind === 'company' ? '업체 정보 아래에 업체 폴더와 프롬프트.txt · 첨부용 이미지.txt를 만듭니다. 두 파일에 사용할 내용을 입력해 주세요.' : '현재 폴더: ' + path + (kind === 'file' ? ' · 이름을 입력하고 아래에서 확장자를 선택하세요. 기본값은 .txt입니다.' : ''); $('create-dialog').showModal(); }
@@ -4923,29 +4975,34 @@ const columnUI = (() => {
  });
  $('schedule-cancel').onclick = () => $('schedule-dialog').close();
  $('schedule-dialog').addEventListener('cancel', event => { if (pending) event.preventDefault(); });
- $('schedule-form').onsubmit = async event => {
-  event.preventDefault();
+ async function reserveDates(all = false) {
   if (pending) return;
   const date = $('schedule-date').value;
-  if (dirty && file?.startsWith('재작성 결과/' + date + '/')) {
+  const editingFolder = file?.match(/^재작성 결과\/([0-9]{6})\//)?.[1];
+  if (dirty && (all ? [...$('schedule-date').options].some(option => option.value === editingFolder) : date === editingFolder)) {
    $('schedule-error').textContent = '편집 중인 파일을 저장한 뒤 예약하세요.';
    return;
   }
   pending = true;
   $('schedule-error').textContent = '';
-  $('schedule-submit').disabled = $('schedule-cancel').disabled = true;
+  $('schedule-submit').disabled = $('schedule-all').disabled = $('schedule-cancel').disabled = true;
   refreshButtons();
   try {
-   applyState(await api('schedule_publish_date',{date}));
+   applyState(await api('schedule_publish_date', all ? {all:true} : {date}));
    $('schedule-dialog').close();
    schedulePoll();
   } catch(e) {
    $('schedule-error').textContent = e.message;
   } finally {
    pending = false;
-   $('schedule-submit').disabled = $('schedule-cancel').disabled = false;
+   $('schedule-submit').disabled = $('schedule-all').disabled = $('schedule-cancel').disabled = false;
    refreshButtons();
   }
+ }
+ $('schedule-form').onsubmit = event => { event.preventDefault(); reserveDates(); };
+ $('schedule-all').onclick = () => {
+  const count = $('schedule-date').options.length;
+  if (confirm('미완료 날짜 폴더 ' + count + '개의 원고를 일괄 예약할까요?')) reserveDates(true);
  };
  $('import-blogs').onclick = () => {
   closeMore();
@@ -5030,7 +5087,7 @@ const columnUI = (() => {
  refreshButtons();
  return {
   show() { active = true; root.style.display = 'block'; checkAdmin(); },
-  hide() { active = false; root.style.display = 'none'; clearTimeout(timer); closeMore(); for (const name of ['site-dialog','create-dialog','delete-dialog','import-dialog','schedule-dialog']) if ($(name).open) $(name).close(); },
+  hide() { active = false; root.style.display = 'none'; clearTimeout(timer); closeMore(); for (const name of ['site-dialog','create-dialog','delete-dialog','import-dialog','schedule-dialog','editor-dialog']) if ($(name).open) $(name).close(); },
   refresh() { if (!adminValidated) return checkAdmin(); return perform(async () => { if (!connected) await connect(); else { applyState(await api('state'),true); if (state.exists) await list(path); } }); },
   isActive:() => active
  };
