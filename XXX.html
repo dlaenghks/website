@@ -1536,12 +1536,23 @@
         return promise;
     }
 
+    function isExcludedCompanySheet(mode, sheetName) {
+        if (!['review', 'rank', 'power'].includes(mode)) return false;
+        const companyName = String(sheetName).normalize('NFC').replace(/\s+/g, '')
+            .replace(/\((다음|구글|파워링크)\)$/, '');
+        return companyName === '연세위드치과';
+    }
+
     function applyModePayload(mode, payload) {
         if (mode === 'bookmark') {
             dataCache.bookmark = payload.links || [];
         } else {
-            dataCache[mode] = payload.sheets || {};
-            orderCache[mode] = payload.order || [];
+            const sheets = payload.sheets || {};
+            const order = payload.order || [];
+            dataCache[mode] = Object.fromEntries(
+                Object.entries(sheets).filter(([name]) => !isExcludedCompanySheet(mode, name))
+            );
+            orderCache[mode] = order.filter(name => !isExcludedCompanySheet(mode, name));
         }
         loadedModes.add(mode);
     }
@@ -1651,9 +1662,7 @@ function showNewBadgeOnMenu() {
     }
 
     function applyReviewCache(cached) {
-        dataCache.review = cached?.data || {};
-        orderCache.review = cached?.order || [];
-        loadedModes.add('review');
+        applyModePayload('review', { sheets: cached?.data, order: cached?.order });
         buildSidebar('review', dataCache.review, orderCache.review);
         renderFirstReview();
     }
@@ -1777,9 +1786,10 @@ function showNewBadgeOnMenu() {
             });
 
             if (successCount === 0) throw settled[0]?.reason || new Error('리뷰 데이터를 불러오지 못했습니다.');
-            dataCache.review = mergedData;
-            orderCache.review = [...new Set([...mergedOrder, ...Object.keys(mergedData)])];
-            loadedModes.add('review');
+            applyModePayload('review', {
+                sheets: mergedData,
+                order: [...new Set([...mergedOrder, ...Object.keys(mergedData)])]
+            });
             writeSessionCache('review', cacheKey, {
                 data: dataCache.review,
                 order: orderCache.review,
