@@ -1169,6 +1169,16 @@
 #naver-blog-view pre{max-height:230px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#f7f9fc}
 #naver-blog-view progress{width:100%;margin-top:8px}
 #naver-blog-view .nb-error{color:#a42333}
+#naver-blog-view #nb-settings-dialog{width:min(760px,94vw);max-height:88vh;overflow:auto;border:1px solid #cbd5e1;border-radius:9px;padding:20px;color:inherit}
+#naver-blog-view #nb-settings-dialog::backdrop{background:#142d4b66}
+#naver-blog-view #nb-settings-dialog details{border-top:1px solid #e2e8f0;padding:12px 0}
+#naver-blog-view #nb-settings-dialog summary{font-weight:600;cursor:pointer}
+#naver-blog-view #nb-settings-dialog textarea{display:block;min-height:110px;margin-top:6px}
+#naver-blog-view #nb-custom-prompt{min-height:210px}
+#naver-blog-view .nb-rule{border:1px solid #dce3eb;border-radius:6px;padding:9px;margin:8px 0;display:grid;gap:7px}
+#naver-blog-view .nb-rule input{width:100%;min-width:100px}
+#naver-blog-view .nb-rule label{flex:1;min-width:120px}
+#naver-blog-view .nb-settings-actions{justify-content:flex-end;border-top:1px solid #dce3eb;padding-top:10px}
 @media(max-width:760px){#naver-blog-view .nb-grid{grid-template-columns:1fr}}
 </style>
 <section id="naver-blog-view" aria-label="네이버 블로그 원고 작업">
@@ -1186,6 +1196,7 @@
       <h3>1단계 · Gemini 원고 생성</h3>
       <div class="nb-row">
         <label>업체 <select id="nb-company"></select></label>
+        <button type="button" id="nb-settings-open">업체별 설정</button>
         <label>글 수 <input id="nb-count" type="number" min="1" max="50" step="1" value="3" style="width:76px"></label>
         <button type="button" id="nb-preview">키워드 미리보기</button>
         <button type="button" id="nb-generate" class="nb-primary">원고 생성</button>
@@ -1223,6 +1234,50 @@
       <pre id="nb-log"></pre>
     </div>
   </div>
+  <dialog id="nb-settings-dialog" aria-labelledby="nb-settings-title">
+    <h3 id="nb-settings-title">업체별 설정</h3>
+    <div class="nb-row">
+      <label>프롬프트
+        <select id="nb-prompt-mode">
+          <option value="common">공통 프롬프트</option>
+          <option value="custom">커스텀 프롬프트</option>
+        </select>
+      </label>
+      <button type="button" id="nb-copy-common">공통 프롬프트 복사해 수정</button>
+    </div>
+    <details>
+      <summary>기존 공통 프롬프트 보기</summary>
+      <textarea id="nb-common-prompt" aria-label="기존 공통 프롬프트" readonly spellcheck="false"></textarea>
+    </details>
+    <div id="nb-custom-area" hidden>
+      <label for="nb-custom-prompt">커스텀 프롬프트</label>
+      <p class="nb-note"><code>{{주제}}</code>, <code>{{키워드}}</code>, <code>{{업체 강점}}</code>을 원하는 위치에 넣으세요. 빠진 항목은 끝에 자동으로 붙습니다.</p>
+      <textarea id="nb-custom-prompt" maxlength="50000" spellcheck="false"></textarea>
+    </div>
+    <details open>
+      <summary>업체 기본 강점</summary>
+      <textarea id="nb-strengths" maxlength="20000" aria-label="업체 기본 강점"></textarea>
+      <button type="button" id="nb-reset-strengths">기존 강점 불러오기</button>
+    </details>
+    <details open>
+      <summary>키워드별 주제 연결</summary>
+      <p class="nb-note">예: ‘일산 건강검진’ 전체 일치 → ‘5대암 검진’. ‘검진’ 포함 규칙은 전체 일치가 없을 때 위에서부터 적용합니다.</p>
+      <div id="nb-keyword-rules"></div>
+      <button type="button" id="nb-add-keyword-rule">키워드 규칙 추가</button>
+    </details>
+    <details open>
+      <summary>주제별 강점</summary>
+      <p class="nb-note">선택된 주제에 적용합니다. 키워드 규칙에 강점이 지정돼 있으면 그 내용을 우선 사용합니다.</p>
+      <div id="nb-topic-strengths"></div>
+      <button type="button" id="nb-add-topic-strength">주제별 강점 추가</button>
+    </details>
+    <datalist id="nb-topic-options"></datalist>
+    <p id="nb-settings-error" class="nb-error" role="status"></p>
+    <div class="nb-row nb-settings-actions">
+      <button type="button" id="nb-settings-close">닫기</button>
+      <button type="button" id="nb-settings-save" class="nb-primary">설정 저장</button>
+    </div>
+  </dialog>
 </section>
     <!-- NAVER_BLOG_PANEL_END -->
 
@@ -4092,6 +4147,7 @@ const naverBlogUI = (() => {
   try { if (!ticket) ticket = sessionStorage.getItem(storageKey) || ''; } catch (_) {}
   let session = '', active = false, busy = false, timer;
   let job = {}, files = [], selected = new Set(), editor = null, dirty = false;
+  let settingsView = null;
 
   function newTicket() {
     const bytes = crypto.getRandomValues(new Uint8Array(32));
@@ -4136,6 +4192,8 @@ const naverBlogUI = (() => {
     $('local').hidden = location.origin === endpoint;
     $('refresh').disabled = busy;
     for (const key of ['preview', 'generate', 'company', 'count']) $(key).disabled = locked;
+    $('settings-open').disabled = locked || !$('company').value;
+    $('settings-save').disabled = locked;
     $('postprocess').disabled = locked || !rows.length || rows.some(r => r.posted) || dirty;
     $('posting').disabled = locked || !rows.length || rows.some(r => !r.processed || r.posted) || dirty;
     $('editor').disabled = locked || !editor || editor.readonly;
@@ -4287,6 +4345,129 @@ const naverBlogUI = (() => {
     return {company, count};
   }
 
+  function field(parent, label, control) {
+    const wrapper = document.createElement('label');
+    wrapper.append(label, control);
+    parent.append(wrapper);
+  }
+
+  function settingInput(key, value, placeholder) {
+    const input = document.createElement('input');
+    input.dataset.field = key;
+    input.value = value || '';
+    input.placeholder = placeholder;
+    input.maxLength = 120;
+    if (key === 'topic') input.setAttribute('list', 'nb-topic-options');
+    return input;
+  }
+
+  function addRule(kind, value = {}) {
+    const list = $(kind === 'keyword' ? 'keyword-rules' : 'topic-strengths');
+    if (list.children.length >= 100) {
+      $('settings-error').textContent = '규칙은 최대 100개까지 추가할 수 있습니다.';
+      return;
+    }
+    const card = document.createElement('div'), line = document.createElement('div');
+    card.className = 'nb-rule';
+    line.className = 'nb-row';
+    if (kind === 'keyword') {
+      const match = document.createElement('select');
+      match.dataset.field = 'match';
+      match.replaceChildren(new Option('전체 일치','exact'), new Option('포함','contains'));
+      match.value = value.match || 'exact';
+      field(line, '일치 방식', match);
+      field(line, '키워드', settingInput('keyword',value.keyword,'일산 건강검진'));
+    }
+    field(line, '주제', settingInput('topic',value.topic,'5대암 검진'));
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.textContent = '삭제';
+    remove.onclick = () => card.remove();
+    line.append(remove);
+    card.append(line);
+    const label = document.createElement('label'), strengths = document.createElement('textarea');
+    label.style.display = 'block';
+    strengths.dataset.field = 'strengths';
+    strengths.value = value.strengths || '';
+    strengths.maxLength = 10000;
+    label.append(kind === 'keyword' ? '이 규칙의 강점 (선택)' : '이 주제에 적용할 강점', strengths);
+    card.append(label);
+    list.append(card);
+  }
+
+  function ruleValues(list) {
+    return [...$(list).children].map(card => Object.fromEntries(
+      [...card.querySelectorAll('[data-field]')].map(input => [input.dataset.field, input.value])
+    ));
+  }
+
+  function settingsValues() {
+    return {prompt_mode:$('prompt-mode').value, custom_prompt:$('custom-prompt').value,
+      strengths:$('strengths').value, keyword_rules:ruleValues('keyword-rules'),
+      topic_strengths:ruleValues('topic-strengths')};
+  }
+
+  function syncPromptMode() {
+    $('custom-area').hidden = $('prompt-mode').value !== 'custom';
+  }
+
+  $('settings-open').onclick = () => perform(async () => {
+    const company = $('company').value;
+    if (!company) return;
+    const view = await request('company_settings', {company});
+    settingsView = {...view, company};
+    $('settings-title').textContent = $('company').selectedOptions[0].text + ' · 업체별 설정';
+    $('settings-error').textContent = '';
+    $('prompt-mode').value = view.settings.prompt_mode;
+    $('common-prompt').value = view.common_prompt;
+    $('custom-prompt').value = view.settings.custom_prompt;
+    $('strengths').value = view.settings.strengths || view.default_strengths;
+    $('topic-options').replaceChildren(...view.topics.map(value => new Option(value,value)));
+    $('keyword-rules').replaceChildren();
+    $('topic-strengths').replaceChildren();
+    view.settings.keyword_rules.forEach(row => addRule('keyword',row));
+    view.settings.topic_strengths.forEach(row => addRule('topic',row));
+    syncPromptMode();
+    settingsView.initial = JSON.stringify(settingsValues());
+    if (active) $('settings-dialog').showModal();
+  });
+
+  $('prompt-mode').onchange = syncPromptMode;
+  $('copy-common').onclick = () => {
+    if ($('custom-prompt').value.trim() && !confirm('커스텀 프롬프트를 공통 프롬프트로 교체할까요?')) return;
+    $('custom-prompt').value = $('common-prompt').value;
+    $('prompt-mode').value = 'custom';
+    syncPromptMode();
+    $('custom-prompt').focus();
+  };
+  $('reset-strengths').onclick = () => {
+    if (settingsView) $('strengths').value = settingsView.default_strengths;
+  };
+  $('add-keyword-rule').onclick = () => addRule('keyword');
+  $('add-topic-strength').onclick = () => addRule('topic');
+  function closeSettings() {
+    if (busy) return;
+    if (settingsView && settingsView.initial !== JSON.stringify(settingsValues()) && !confirm('저장하지 않은 업체 설정을 닫을까요?')) return;
+    $('settings-dialog').close();
+  }
+  $('settings-close').onclick = closeSettings;
+  $('settings-dialog').addEventListener('cancel', event => { event.preventDefault(); closeSettings(); });
+  $('settings-dialog').addEventListener('close', () => { settingsView = null; });
+  $('settings-save').onclick = () => perform(async () => {
+    const view = settingsView;
+    if (!view) return;
+    $('settings-error').textContent = '';
+    try {
+      await request('save_company_settings', {company:view.company, revision:view.revision, settings:settingsValues()});
+    } catch (error) {
+      $('settings-error').textContent = error.message;
+      return;
+    }
+    $('settings-dialog').close();
+    $('keywords').hidden = true;
+    notice('업체 설정을 저장했습니다.');
+  });
+
   async function start(action, args) {
     const result = await request(action, args);
     applyJob(result.job);
@@ -4310,7 +4491,8 @@ const naverBlogUI = (() => {
     const result = await request('preview', keywordArgs());
     $('keywords').replaceChildren(...result.rows.map(row => {
       const li = document.createElement('li');
-      li.textContent = row.keyword + ' · ' + row.volume.toLocaleString('ko-KR');
+      li.textContent = row.keyword + ' · ' + row.volume.toLocaleString('ko-KR')
+        + (row.topic ? ' → ' + row.topic + ' (' + row.strengths_source + ')' : ' · 기존 방식으로 주제 선택');
       return li;
     }));
     $('keywords').hidden = !result.rows.length;
@@ -4360,7 +4542,7 @@ const naverBlogUI = (() => {
   window.addEventListener('beforeunload', event => { if (dirty) event.preventDefault(); });
   return {
     show() { active = true; root.style.display = 'block'; updateControls(); if (ticket) refresh(); },
-    hide() { active = false; root.style.display = 'none'; clearTimeout(timer); },
+    hide() { active = false; root.style.display = 'none'; clearTimeout(timer); if ($('settings-dialog').open) $('settings-dialog').close(); },
     refresh,
     isActive: () => active
   };
