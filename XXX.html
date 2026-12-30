@@ -1212,7 +1212,7 @@
  #naver-blog-view .nb-keyword-rule .nb-row label{flex-basis:120px}
 }
 </style>
-<section id="naver-blog-view" aria-label="네이버 블로그 원고 작업">
+<section id="naver-blog-view" aria-label="네이버 블로그 원고">
   <div class="nb-card">
     <div class="nb-row nb-head">
       <h3>네이버 블로그 작업</h3>
@@ -1916,7 +1916,7 @@ function buildSidebar(mode, data, order) {
 
         let keys = (order && order.length > 0) ? order : Object.keys(data || {});
         if (mode === 'marketing') {
-            const fixed = ['네이버 검색량 조회','네이버 공지사항','홈페이지 칼럼 게시판','네이버 블로그 원고 작업'];
+            const fixed = ['네이버 검색량 조회','네이버 공지사항','홈페이지 칼럼 게시판','네이버 블로그 원고'];
             keys = [...fixed, ...keys.filter(k => !fixed.includes(k) && k !== '네이버 플레이스 일정')];
             fixed.forEach(k => { if (!data[k]) data[k] = []; });
         }
@@ -1954,7 +1954,7 @@ function buildSidebar(mode, data, order) {
 
             const item = document.createElement('a');
             item.className = 'submenu-item';
-            item.href = mode === 'marketing' ? '#marketing/' + ({'홈페이지 칼럼 게시판':'columns','네이버 블로그 원고 작업':'naver-blog','네이버 플레이스 일정':'schedule','네이버 검색량 조회':'keywords','네이버 공지사항':'notices'}[sheetName]) : dashboardRouter.companyHref(mode,sheetName);
+            item.href = mode === 'marketing' ? '#marketing/' + ({'홈페이지 칼럼 게시판':'columns','네이버 블로그 원고':'naver-blog','네이버 플레이스 일정':'schedule','네이버 검색량 조회':'keywords','네이버 공지사항':'notices'}[sheetName]) : dashboardRouter.companyHref(mode,sheetName);
             item.id = `nav-${mode}-${sheetName}`; 
             
             let displayName = sheetName.replace('(파워링크)', '');
@@ -2198,7 +2198,7 @@ function buildSidebar(mode, data, order) {
 
             if (sheetName === '네이버 검색량 조회') {
                 if(searchView) searchView.style.display = "flex";
-            } else if (sheetName === '네이버 블로그 원고 작업') {
+            } else if (sheetName === '네이버 블로그 원고') {
                 document.getElementById('notice-box').style.display = 'none';
                 naverBlogUI.show();
             } else if (sheetName === '홈페이지 칼럼 게시판') {
@@ -5051,7 +5051,7 @@ const columnUI = (() => {
     const dashboardRouter = (() => {
         const paths={review:'reviews',rank:'rankings','place-ads':'place-ads','place-schedule':'place-schedule',power:'powerlink',integrated:'search',marketing:'marketing',bookmark:'favorites'};
         const titles={review:'플레이스 리뷰',rank:'플레이스 순위','place-ads':'플레이스 광고','place-schedule':'플레이스 일정',power:'파워링크 광고',integrated:'통합검색 노출',marketing:'마케팅 도구',bookmark:'즐겨찾기'};
-        const features={keywords:'네이버 검색량 조회',notices:'네이버 공지사항',columns:'홈페이지 칼럼 게시판','naver-blog':'네이버 블로그 원고 작업'};
+        const features={keywords:'네이버 검색량 조회',notices:'네이버 공지사항',columns:'홈페이지 칼럼 게시판','naver-blog':'네이버 블로그 원고'};
         const companySeed=/*DASHBOARD_COMPANY_IDS*/[["2094b02b0d255d89"],["0852802380ed96ed"],["8ab9cfb5637b55bf","22f474328d160688"],["9cb231dfc138bade","5629694154d8a916"],["847f7296f1ee77bc"],["bfc167c71f22fab9"],["785a3d48b30341f2"],["b334992fc887ebd7","d2f076853e8068b3"],["747ee34015fa50b3"],["b43f0892575c9a78"],["012296f92ff91b47"],["004bdcd8434d5ebd"],["b8b38d6d6087ea16"],["e43560a713e659d1"]];
         const seedIds=new Map(companySeed.flatMap((entry,index)=>(Array.isArray(entry)?entry:[entry]).map(digest=>[digest,'company_'+(index+1)])));
         let current=null,epoch=0,rendering=0,boot=null,lastHref='',scheduled=false,started=false;
