@@ -1187,14 +1187,19 @@
 #naver-blog-view .nb-rule .nb-row{gap:6px}
 #naver-blog-view .nb-rule input{width:100%;min-width:0}
 #naver-blog-view .nb-rule .nb-row label{flex:1 1 150px;min-width:0;white-space:nowrap}
-#naver-blog-view .nb-rule .nb-row label:first-child:has(select){flex:0 0 auto}
+#naver-blog-view .nb-keyword-tools{display:flex;justify-content:flex-end;margin:6px 0}
+#naver-blog-view #nb-rule-sort{color:#185982;background:#f7faff}
+#naver-blog-view .nb-keyword-rule .nb-row{flex-wrap:nowrap}
+#naver-blog-view .nb-keyword-rule .nb-row label{flex:0 1 auto}
+#naver-blog-view .nb-keyword-rule .nb-row input{width:clamp(70px,15vw,140px)}
+#naver-blog-view .nb-keyword-rule .nb-row select{flex:0 0 auto;width:auto;padding:6px}
+#naver-blog-view .nb-keyword-rule .nb-row button{flex:0 0 auto;white-space:nowrap}
 #naver-blog-view .nb-rule button,#naver-blog-view .nb-strength-toggle{padding:5px 8px}
-#naver-blog-view .nb-strength-toggle{display:inline-flex;align-items:center;gap:5px;border:1px solid #c4d6e6;border-radius:6px;background:#fff;color:#185982;font-weight:600;cursor:pointer;list-style:none;white-space:nowrap}
-#naver-blog-view .nb-strength-toggle::-webkit-details-marker{display:none}
-#naver-blog-view .nb-strength-toggle::before{content:'▸'}
-#naver-blog-view .nb-rule-strength[open] .nb-strength-toggle::before{content:'▾'}
-#naver-blog-view .nb-rule-strength[data-configured] .nb-strength-toggle{background:#eaf4ff;border-color:#accce6}
-#naver-blog-view .nb-rule-strength textarea{font-family:inherit}
+#naver-blog-view button.nb-strength-toggle{display:inline-flex;align-items:center;gap:4px;border-color:#c4d6e6;color:#185982;font-weight:600}
+#naver-blog-view .nb-strength-toggle::after{content:'▾';font-size:10px}
+#naver-blog-view .nb-strength-toggle[aria-expanded=true]::after{content:'▴'}
+#naver-blog-view .nb-strength-toggle[data-configured]{background:#eaf4ff;border-color:#accce6}
+#naver-blog-view #nb-settings-dialog .nb-rule-strength{font-family:inherit;margin-top:0}
 #naver-blog-view .nb-settings-actions{position:sticky;bottom:0;justify-content:flex-end;border-top:1px solid #dce3eb;padding:10px 16px;background:#fff;z-index:1}
 #naver-blog-view #nb-settings-error{flex:1;min-width:150px;margin:0}
 #naver-blog-view #nb-settings-error:empty{display:none}
@@ -1202,6 +1207,9 @@
  #naver-blog-view .nb-grid{grid-template-columns:1fr}
  #naver-blog-view .nb-settings-body{padding:10px}
  #naver-blog-view .nb-settings-head{padding:12px}
+}
+@media(max-width:510px){
+ #naver-blog-view .nb-keyword-rule .nb-row{flex-wrap:wrap}
 }
 </style>
 <section id="naver-blog-view" aria-label="네이버 블로그 원고 작업">
@@ -1288,6 +1296,13 @@
     <details class="nb-settings-section" open>
       <summary>키워드별 주제 연결</summary>
       <p class="nb-note">‘일산 건강검진’에 ‘일치’를 선택하면 키워드 전체를 비교합니다. ‘검진’처럼 일부 단어만 비교하려면 ‘포함’을 선택하세요.</p>
+      <div class="nb-keyword-tools">
+        <select id="nb-rule-sort" aria-label="키워드 규칙 정렬">
+          <option value="original">정렬 · 등록순</option>
+          <option value="keyword">키워드 가나다순</option>
+          <option value="topic">주제 가나다순</option>
+        </select>
+      </div>
       <div id="nb-keyword-rules"></div>
       <button type="button" id="nb-add-keyword-rule">키워드 규칙 추가</button>
     </details>
@@ -4175,6 +4190,7 @@ const naverBlogUI = (() => {
   let session = '', active = false, busy = false, timer;
   let job = {}, files = [], selected = new Set(), editor = null, dirty = false;
   let settingsView = null;
+  let nextRuleOrder = 0;
 
   function newTicket() {
     const bytes = crypto.getRandomValues(new Uint8Array(32));
@@ -4399,19 +4415,21 @@ const naverBlogUI = (() => {
     card.className = 'nb-rule';
     line.className = 'nb-row';
     if (kind === 'keyword') {
+      card.classList.add('nb-keyword-rule');
+      card.dataset.ruleOrder = nextRuleOrder++;
+      field(line, '키워드', settingInput('keyword',value.keyword,'일산 건강검진'));
       const match = document.createElement('select');
       match.dataset.field = 'match';
-      match.replaceChildren(new Option('일치','exact'), new Option('포함','contains'));
+      match.setAttribute('aria-label', '일치 방식');
+      match.replaceChildren(new Option('포함','contains'), new Option('일치','exact'));
       match.value = value.match || 'exact';
-      field(line, '일치 방식', match);
-      field(line, '키워드', settingInput('keyword',value.keyword,'일산 건강검진'));
+      line.append(match);
     }
     field(line, '주제', settingInput('topic',value.topic,'5대암 검진'));
     const remove = document.createElement('button');
     remove.type = 'button';
     remove.textContent = '삭제';
     remove.onclick = () => card.remove();
-    line.append(remove);
     card.append(line);
     const label = document.createElement('label'), strengths = document.createElement('textarea');
     label.style.display = 'block';
@@ -4419,28 +4437,63 @@ const naverBlogUI = (() => {
     strengths.value = value.strengths || '';
     strengths.maxLength = 10000;
     if (kind === 'keyword') {
-      const details = document.createElement('details'), toggle = document.createElement('summary');
-      details.className = 'nb-rule-strength';
+      const toggle = document.createElement('button');
+      toggle.type = 'button';
+      toggle.textContent = '강점';
       toggle.className = 'nb-strength-toggle';
+      toggle.setAttribute('aria-label', '이 규칙의 강점 (선택)');
+      toggle.setAttribute('aria-expanded', 'false');
+      strengths.id = 'nb-keyword-strength-' + card.dataset.ruleOrder;
+      strengths.className = 'nb-rule-strength';
+      strengths.hidden = true;
+      toggle.setAttribute('aria-controls', strengths.id);
+      toggle.onclick = () => {
+        strengths.hidden = !strengths.hidden;
+        toggle.setAttribute('aria-expanded', String(!strengths.hidden));
+        if (!strengths.hidden) strengths.focus();
+      };
       function updateStrengthLabel() {
         const configured = Boolean(strengths.value.trim());
-        details.toggleAttribute('data-configured', configured);
-        toggle.textContent = configured ? '강점 설정됨' : '강점 입력 (선택)';
+        toggle.toggleAttribute('data-configured', configured);
+        toggle.title = configured ? '강점 설정됨' : '강점 입력 (선택)';
       }
       strengths.setAttribute('aria-label', '이 규칙의 강점 (선택)');
       strengths.addEventListener('input', updateStrengthLabel);
       updateStrengthLabel();
-      details.append(toggle, strengths);
-      card.append(details);
+      line.append(toggle);
+      card.append(strengths);
     } else {
       label.append('이 주제에 적용할 강점', strengths);
       card.append(label);
     }
+    line.append(remove);
     list.append(card);
+    if (kind === 'keyword' && $('rule-sort').value !== 'original') sortKeywordRules();
+  }
+
+  function registrationOrder(card, other) {
+    return Number(card.dataset.ruleOrder) - Number(other.dataset.ruleOrder);
+  }
+
+  function sortKeywordRules() {
+    const key = $('rule-sort').value, list = $('keyword-rules');
+    const rows = [...list.children];
+    if (key === 'original') rows.sort(registrationOrder);
+    else {
+      rows.sort((a,b) => {
+        const first = a.querySelector('[data-field="' + key + '"]').value.trim();
+        const second = b.querySelector('[data-field="' + key + '"]').value.trim();
+        if (!first || !second) return Number(!first) - Number(!second) || registrationOrder(a,b);
+        return first.localeCompare(second,'ko',{numeric:true}) || registrationOrder(a,b);
+      });
+    }
+    list.append(...rows);
   }
 
   function ruleValues(list) {
-    return [...$(list).children].map(card => Object.fromEntries(
+    const rows = [...$(list).children];
+    if (list === 'keyword-rules') rows.sort(registrationOrder);
+    return rows.map(card => Object.fromEntries(
       [...card.querySelectorAll('[data-field]')].map(input => [input.dataset.field, input.value])
     ));
   }
@@ -4468,6 +4521,8 @@ const naverBlogUI = (() => {
     $('strengths').value = view.settings.strengths || view.default_strengths;
     $('topic-options').replaceChildren(...view.topics.map(value => new Option(value,value)));
     $('keyword-rules').replaceChildren();
+    $('rule-sort').value = 'original';
+    nextRuleOrder = 0;
     $('topic-strengths').replaceChildren();
     view.settings.keyword_rules.forEach(row => addRule('keyword',row));
     view.settings.topic_strengths.forEach(row => addRule('topic',row));
@@ -4488,6 +4543,7 @@ const naverBlogUI = (() => {
     if (settingsView) $('strengths').value = settingsView.default_strengths;
   };
   $('add-keyword-rule').onclick = () => addRule('keyword');
+  $('rule-sort').onchange = sortKeywordRules;
   $('add-topic-strength').onclick = () => addRule('topic');
   function closeSettings() {
     if (busy) return;
