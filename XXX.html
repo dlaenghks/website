@@ -1354,7 +1354,7 @@
   <div id="cl-path" class="cl-path">재작성 글</div>
   <div class="cl-line cl-selection"><span class="cl-note">클릭: 선택 · Shift+클릭: 범위 선택 · Ctrl+클릭: 추가 선택 · 폴더: 두 번 클릭하여 열기</span><div class="cl-line"><span id="cl-selected-count" class="cl-note">0개 선택</span><button id="cl-delete-selected" type="button" class="cl-danger" disabled>선택 삭제</button></div></div>
   <div class="cl-files"><div id="cl-file-list" class="cl-browser" role="listbox" aria-multiselectable="true" aria-label="파일·폴더 목록"><p class="cl-note" style="padding:12px">연결 후 파일 목록이 표시됩니다.</p></div><div>
-   <div class="cl-line"><strong id="cl-editor-name">파일을 선택하세요</strong><span id="cl-dirty" class="cl-note"></span><button id="cl-enlarge-editor" type="button" hidden>크게 보기</button></div>
+   <div class="cl-line"><strong id="cl-editor-name">파일을 선택하세요</strong><span id="cl-dirty" class="cl-note"></span></div>
    <div id="cl-editor-inline"><textarea id="cl-editor" aria-label="파일 내용" spellcheck="false" disabled></textarea></div>
    <div id="cl-save-inline" class="cl-line"><button id="cl-save-file" class="cl-primary" type="button" disabled>파일 저장</button><span class="cl-note">UTF-8로 저장 · 기존 내용은 작업 폴더의 .수정백업에 보관</span></div>
   </div></div>
@@ -4702,8 +4702,7 @@ const columnUI = (() => {
   $('stop').disabled = !connected || pending || !state?.job.running;
   $('save-file').disabled = !connected || pending || Boolean(state?.job.running) || !file || !dirty;
   $('editor').disabled = !connected || pending || Boolean(state?.job.running) || !file;
-  $('enlarge-editor').hidden = !file?.startsWith('재작성 결과/');
-  $('enlarge-editor').disabled = $('editor').disabled;
+  $('editor-close').disabled = $('editor-dialog').open && pending;
   $('delete-selected').disabled = !connected || pending || Boolean(state?.job.running) || !selected.size;
   $('connected').textContent = connected ? '로컬 연결됨' : '연결 안 됨';
   $('connected').classList.toggle('cl-online', connected);
@@ -4939,17 +4938,53 @@ const columnUI = (() => {
   editor.focus({preventScroll:true});
   editor.scrollTop = scroll;
  }
- $('enlarge-editor').onclick = enlargeEditor;
  $('editor').onclick = enlargeEditor;
- $('editor-close').onclick = () => $('editor-dialog').close();
+ function dialogBackdrop(event) {
+  const dialog = $('editor-dialog');
+  if (event.target !== dialog) return false;
+  const {left, right, top, bottom} = dialog.getBoundingClientRect();
+  return event.clientX < left || event.clientX >= right || event.clientY < top || event.clientY >= bottom;
+ }
+ function closeExpandedEditor() {
+  if (pending) return;
+  if (!dirty) { $('editor-dialog').close(); return; }
+  if ($('editor').disabled) {
+   message('연결과 작업 상태를 확인한 뒤 파일을 저장하세요.', true);
+   return;
+  }
+  return perform(async () => {
+   await saveEditor();
+   $('editor-dialog').close();
+  });
+ }
+ let backdropPress = false;
+ $('editor-dialog').addEventListener('pointerdown', event => { backdropPress = dialogBackdrop(event); });
+ $('editor-dialog').addEventListener('click', event => {
+  const outside = backdropPress && dialogBackdrop(event);
+  backdropPress = false;
+  if (outside) closeExpandedEditor();
+ });
+ $('editor-close').onclick = closeExpandedEditor;
+ $('editor-dialog').addEventListener('cancel', event => {
+  event.preventDefault();
+  closeExpandedEditor();
+ });
  $('editor-dialog').addEventListener('close', () => {
+  backdropPress = false;
   const editor = $('editor'), scroll = editor.scrollTop;
   $('editor-inline').append(editor);
   $('save-inline').prepend($('save-file'));
   editor.scrollTop = scroll;
  });
  $('editor').oninput = () => { dirty = true; $('dirty').textContent = '저장하지 않은 변경'; refreshButtons(); };
- $('save-file').onclick = () => perform(async () => { const value = await api('write',{path:file,text:$('editor').value,revision}); revision = value.revision; dirty = false; $('dirty').textContent = '저장됨'; message('파일을 저장했습니다.'); await list(path); });
+ async function saveEditor() {
+  const value = await api('write', {path:file, text:$('editor').value, revision});
+  revision = value.revision;
+  dirty = false;
+  $('dirty').textContent = '저장됨';
+  message('파일을 저장했습니다.');
+ }
+ $('save-file').onclick = () => perform(async () => { await saveEditor(); await list(path); });
  function showCreate(kind) { closeMore(); createKind = kind; $('create-title').textContent = {file:'새 파일',folder:'새 폴더',company:'업체 추가'}[kind]; $('create-name').value = ''; $('create-extension').value = '.txt'; $('extension-field').hidden = kind !== 'file'; $('create-error').textContent = ''; $('create-hint').textContent = kind === 'company' ? '업체 정보 아래에 업체 폴더와 프롬프트.txt · 첨부용 이미지.txt를 만듭니다. 두 파일에 사용할 내용을 입력해 주세요.' : '현재 폴더: ' + path + (kind === 'file' ? ' · 이름을 입력하고 아래에서 확장자를 선택하세요. 기본값은 .txt입니다.' : ''); $('create-dialog').showModal(); }
  $('new-file').onclick = () => { if (discard()) showCreate('file'); }; $('new-folder').onclick = () => showCreate('folder'); $('new-company').onclick = () => showCreate('company');
  $('create-cancel').onclick = () => $('create-dialog').close();
