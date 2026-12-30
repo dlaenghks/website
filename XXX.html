@@ -1187,13 +1187,12 @@
 #naver-blog-view .nb-rule .nb-row{gap:6px}
 #naver-blog-view .nb-rule input{width:100%;min-width:0}
 #naver-blog-view .nb-rule .nb-row label{flex:1 1 150px;min-width:0;white-space:nowrap}
-#naver-blog-view .nb-keyword-tools{display:flex;justify-content:flex-end;margin:6px 0}
-#naver-blog-view #nb-rule-sort{color:#185982;background:#f7faff}
-#naver-blog-view .nb-keyword-rule .nb-row{flex-wrap:nowrap}
-#naver-blog-view .nb-keyword-rule .nb-row label{flex:0 1 auto}
-#naver-blog-view .nb-keyword-rule .nb-row input{width:clamp(70px,15vw,140px)}
+#naver-blog-view .nb-keyword-rule .nb-row{width:100%;flex-wrap:nowrap}
+#naver-blog-view .nb-keyword-rule .nb-row label{flex:1 1 0;min-width:0}
+#naver-blog-view .nb-keyword-rule .nb-row input{flex:1 1 0;width:0}
 #naver-blog-view .nb-keyword-rule .nb-row select{flex:0 0 auto;width:auto;padding:6px}
 #naver-blog-view .nb-keyword-rule .nb-row button{flex:0 0 auto;white-space:nowrap}
+#naver-blog-view .nb-rule-move{display:inline-flex;gap:4px;flex:0 0 auto}
 #naver-blog-view .nb-rule button,#naver-blog-view .nb-strength-toggle{padding:5px 8px}
 #naver-blog-view button.nb-strength-toggle{display:inline-flex;align-items:center;gap:4px;border-color:#c4d6e6;color:#185982;font-weight:600}
 #naver-blog-view .nb-strength-toggle::after{content:'▾';font-size:10px}
@@ -1210,6 +1209,7 @@
 }
 @media(max-width:510px){
  #naver-blog-view .nb-keyword-rule .nb-row{flex-wrap:wrap}
+ #naver-blog-view .nb-keyword-rule .nb-row label{flex-basis:120px}
 }
 </style>
 <section id="naver-blog-view" aria-label="네이버 블로그 원고 작업">
@@ -1295,14 +1295,7 @@
     </details>
     <details class="nb-settings-section" open>
       <summary>키워드별 주제 연결</summary>
-      <p class="nb-note">‘일산 건강검진’에 ‘일치’를 선택하면 키워드 전체를 비교합니다. ‘검진’처럼 일부 단어만 비교하려면 ‘포함’을 선택하세요.</p>
-      <div class="nb-keyword-tools">
-        <select id="nb-rule-sort" aria-label="키워드 규칙 정렬">
-          <option value="original">정렬 · 등록순</option>
-          <option value="keyword">키워드 가나다순</option>
-          <option value="topic">주제 가나다순</option>
-        </select>
-      </div>
+      <p class="nb-note">일치 규칙을 먼저 확인합니다. 여러 포함 규칙이 맞으면 가장 위에 있는 규칙을 적용합니다.</p>
       <div id="nb-keyword-rules"></div>
       <button type="button" id="nb-add-keyword-rule">키워드 규칙 추가</button>
     </details>
@@ -4190,7 +4183,7 @@ const naverBlogUI = (() => {
   let session = '', active = false, busy = false, timer;
   let job = {}, files = [], selected = new Set(), editor = null, dirty = false;
   let settingsView = null;
-  let nextRuleOrder = 0;
+  let nextStrengthId = 0;
 
   function newTicket() {
     const bytes = crypto.getRandomValues(new Uint8Array(32));
@@ -4416,7 +4409,6 @@ const naverBlogUI = (() => {
     line.className = 'nb-row';
     if (kind === 'keyword') {
       card.classList.add('nb-keyword-rule');
-      card.dataset.ruleOrder = nextRuleOrder++;
       field(line, '키워드', settingInput('keyword',value.keyword,'일산 건강검진'));
       const match = document.createElement('select');
       match.dataset.field = 'match';
@@ -4429,7 +4421,10 @@ const naverBlogUI = (() => {
     const remove = document.createElement('button');
     remove.type = 'button';
     remove.textContent = '삭제';
-    remove.onclick = () => card.remove();
+    remove.onclick = () => {
+      card.remove();
+      if (kind === 'keyword') updateRuleMoves();
+    };
     card.append(line);
     const label = document.createElement('label'), strengths = document.createElement('textarea');
     label.style.display = 'block';
@@ -4443,7 +4438,7 @@ const naverBlogUI = (() => {
       toggle.className = 'nb-strength-toggle';
       toggle.setAttribute('aria-label', '이 규칙의 강점 (선택)');
       toggle.setAttribute('aria-expanded', 'false');
-      strengths.id = 'nb-keyword-strength-' + card.dataset.ruleOrder;
+      strengths.id = 'nb-keyword-strength-' + nextStrengthId++;
       strengths.className = 'nb-rule-strength';
       strengths.hidden = true;
       toggle.setAttribute('aria-controls', strengths.id);
@@ -4461,6 +4456,30 @@ const naverBlogUI = (() => {
       strengths.addEventListener('input', updateStrengthLabel);
       updateStrengthLabel();
       line.append(toggle);
+      const moves = document.createElement('div');
+      moves.className = 'nb-rule-move';
+      for (const [direction, icon, title] of [['up','↑','위로 이동'], ['down','↓','아래로 이동']]) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.dataset.move = direction;
+        button.textContent = icon;
+        button.title = title;
+        button.setAttribute('aria-label', title);
+        button.onclick = () => {
+          const sibling = direction === 'up' ? card.previousElementSibling : card.nextElementSibling;
+          if (!sibling) return;
+          if (direction === 'up') sibling.before(card);
+          else sibling.after(card);
+          updateRuleMoves();
+          const nextFocus = button.disabled
+            ? moves.querySelector('[data-move="' + (direction === 'up' ? 'down' : 'up') + '"]')
+            : button;
+          nextFocus.focus({preventScroll:true});
+          card.scrollIntoView({block:'nearest'});
+        };
+        moves.append(button);
+      }
+      line.append(moves);
       card.append(strengths);
     } else {
       label.append('이 주제에 적용할 강점', strengths);
@@ -4468,32 +4487,19 @@ const naverBlogUI = (() => {
     }
     line.append(remove);
     list.append(card);
-    if (kind === 'keyword' && $('rule-sort').value !== 'original') sortKeywordRules();
+    if (kind === 'keyword') updateRuleMoves();
   }
 
-  function registrationOrder(card, other) {
-    return Number(card.dataset.ruleOrder) - Number(other.dataset.ruleOrder);
-  }
-
-  function sortKeywordRules() {
-    const key = $('rule-sort').value, list = $('keyword-rules');
-    const rows = [...list.children];
-    if (key === 'original') rows.sort(registrationOrder);
-    else {
-      rows.sort((a,b) => {
-        const first = a.querySelector('[data-field="' + key + '"]').value.trim();
-        const second = b.querySelector('[data-field="' + key + '"]').value.trim();
-        if (!first || !second) return Number(!first) - Number(!second) || registrationOrder(a,b);
-        return first.localeCompare(second,'ko',{numeric:true}) || registrationOrder(a,b);
-      });
+  function updateRuleMoves() {
+    const rows = [...$('keyword-rules').children];
+    for (const [index, row] of rows.entries()) {
+      row.querySelector('[data-move="up"]').disabled = index === 0;
+      row.querySelector('[data-move="down"]').disabled = index === rows.length - 1;
     }
-    list.append(...rows);
   }
 
   function ruleValues(list) {
-    const rows = [...$(list).children];
-    if (list === 'keyword-rules') rows.sort(registrationOrder);
-    return rows.map(card => Object.fromEntries(
+    return [...$(list).children].map(card => Object.fromEntries(
       [...card.querySelectorAll('[data-field]')].map(input => [input.dataset.field, input.value])
     ));
   }
@@ -4521,8 +4527,7 @@ const naverBlogUI = (() => {
     $('strengths').value = view.settings.strengths || view.default_strengths;
     $('topic-options').replaceChildren(...view.topics.map(value => new Option(value,value)));
     $('keyword-rules').replaceChildren();
-    $('rule-sort').value = 'original';
-    nextRuleOrder = 0;
+    nextStrengthId = 0;
     $('topic-strengths').replaceChildren();
     view.settings.keyword_rules.forEach(row => addRule('keyword',row));
     view.settings.topic_strengths.forEach(row => addRule('topic',row));
@@ -4543,7 +4548,6 @@ const naverBlogUI = (() => {
     if (settingsView) $('strengths').value = settingsView.default_strengths;
   };
   $('add-keyword-rule').onclick = () => addRule('keyword');
-  $('rule-sort').onchange = sortKeywordRules;
   $('add-topic-strength').onclick = () => addRule('topic');
   function closeSettings() {
     if (busy) return;
