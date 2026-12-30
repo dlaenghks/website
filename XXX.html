@@ -1256,6 +1256,7 @@
       <div class="nb-row">
         <button type="button" id="nb-postprocess" class="nb-primary">2단계 · 줄바꿈과 문단 나누기</button>
         <button type="button" id="nb-posting">3단계 · 네이버 임시저장</button>
+        <button type="button" id="nb-html-convert">4단계 · HTML 변환</button>
       </div>
     </div>
     <div class="nb-card">
@@ -1364,7 +1365,7 @@
   <label class="cl-note" style="margin-bottom:7px"><input id="cl-delete-source" type="checkbox" data-cl-idle>재작성 후 글 삭제 (1단계)</label>
   <label class="cl-note" style="margin-bottom:7px"><input id="cl-delete-published" type="checkbox" data-cl-idle>글 발행 후 폴더 삭제 (3단계)</label>
   <label class="cl-note"><input id="cl-force" type="checkbox" data-cl-idle>1·2단계 완료 작업도 다시 실행 (3단계 중복 등록은 하지 않음)</label>
-  <div class="cl-line" style="margin-top:14px"><button id="cl-start" class="cl-primary" type="button" data-cl-idle>작업 시작</button><button id="cl-stop" type="button" disabled>중지</button><button id="cl-upload" type="button" data-cl-idle>3단계 · 게시판 업로드</button><button id="cl-html-convert" type="button" data-cl-idle>4단계 · HTML 변환</button><button id="cl-schedule-publish" type="button" data-cl-idle disabled>업로드 예약</button><button id="cl-save-options" type="button" data-cl-idle>작업 설정 저장</button><button id="cl-preview" type="button" data-cl-idle>업로드 대상 미리보기</button><button id="cl-results" type="button">결과 폴더 열기</button></div>
+  <div class="cl-line" style="margin-top:14px"><button id="cl-start" class="cl-primary" type="button" data-cl-idle>작업 시작</button><button id="cl-stop" type="button" disabled>중지</button><button id="cl-schedule-publish" type="button" data-cl-idle disabled>업로드 예약</button><button id="cl-save-options" type="button" data-cl-idle>작업 설정 저장</button><button id="cl-preview" type="button" data-cl-idle>업로드 대상 미리보기</button><button id="cl-results" type="button">결과 폴더 열기</button></div>
   <progress id="cl-progress" max="1" value="0" aria-label="작업 진행률"></progress><div id="cl-job-status" role="status">대기 중</div><pre id="cl-log" aria-label="작업 로그">작업을 시작하면 진행 내용이 표시됩니다.</pre>
  </div>
  </div>
@@ -4231,6 +4232,7 @@ const naverBlogUI = (() => {
     $('settings-save').disabled = locked;
     $('postprocess').disabled = locked || !rows.length || rows.some(r => r.posted) || dirty;
     $('posting').disabled = locked || !rows.length || rows.some(r => !r.processed || r.posted) || dirty;
+    $('html-convert').disabled = locked || !rows.length || dirty;
     $('editor').disabled = locked || !editor || editor.readonly;
     $('save').disabled = $('editor').disabled || !dirty;
     $('review').hidden = !editor || files.find(row => row.name === editor.name)?.posted !== 'review';
@@ -4611,6 +4613,7 @@ const naverBlogUI = (() => {
     if (!confirm('선택한 원고 ' + selected.size + '개를 네이버 블로그에 임시저장할까요?')) return;
     perform(() => start('posting', selectionArgs()));
   };
+  $('html-convert').onclick = () => perform(() => start('html_convert', selectionArgs()));
   $('processed').onchange = () => {
     if (!editor) return;
     const next = $('processed').checked;
@@ -4759,7 +4762,7 @@ const columnUI = (() => {
   try {
    const next = await api('state');
    if (ticket === generation) {
-    const finishedKind = state?.job.running && !next.job.running ? state.job.kind : null;
+    const importFinished = state?.job.kind === 'blog_import' && state.job.running && !next.job.running;
     const rename = next.job.folderRename;
     applyState(next);
     if (!rename) lastFolderRename = '';
@@ -4772,10 +4775,7 @@ const columnUI = (() => {
      if (path === rename.from || path.startsWith(rename.from + '/')) {
       await list(rename.to + path.slice(rename.from.length));
      } else if (path === '재작성 결과') await list(path);
-    } else if ((finishedKind === 'blog_import' && path === '재작성 글') ||
-               (finishedKind === 'html_convert' && (path === '재작성 결과' || path.startsWith('재작성 결과/HTML 변환')))) {
-     await list(path);
-    }
+    } else if (importFinished && path === '재작성 글') await list(path);
    }
   }
   catch(e) { if (ticket === generation) { connected = false; refreshButtons(); message(e.message, true); } }
@@ -5002,15 +5002,13 @@ const columnUI = (() => {
  $('company').onchange = companyInfo;
  $('refresh-companies').onclick = () => perform(async () => { applyState(await api('state'),true); message('업체 목록을 새로 불러왔습니다.'); });
  $('save-options').onclick = () => perform(async () => { applyState(await api('save_options',{options:options()})); message('작업 설정을 저장했습니다.'); });
- async function start(mode, stage = $('stage').value) {
+ async function start(mode) {
   if (dirty) throw new Error('편집 중인 파일을 먼저 저장한 뒤 작업을 시작하세요.');
-  const settings = {...options(), stage};
+  const settings = options();
   if (mode === 'run' && ['upload','all'].includes(settings.stage) && !confirm('선택한 업체의 홈페이지 게시판에 실제 글을 등록합니다. 진행할까요?')) return;
   const next = await api('start',{mode,options:settings}); applyState(next); message(mode === 'preview' ? '업로드 대상을 확인합니다. 게시글은 등록하지 않습니다.' : '작업을 시작했습니다.'); schedulePoll();
  }
  $('start').onclick = () => perform(() => start('run')); $('preview').onclick = () => perform(() => start('preview'));
- $('upload').onclick = () => perform(() => start('run', 'upload'));
- $('html-convert').onclick = () => perform(() => start('run', 'html_convert'));
  $('stop').onclick = () => perform(async () => { applyState(await api('stop')); message('중지를 요청했습니다. 현재 요청을 정리하는 동안 기다려 주세요.'); schedulePoll(); });
  const siteFields = ['site_url','board_url','board_id','login_url','username','category','encoding','delay_seconds'];
  function siteValues() { return Object.fromEntries(siteFields.map(name => [name,$('site-form').elements.namedItem(name).value.trim()])); }
