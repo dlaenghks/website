@@ -1232,7 +1232,7 @@
         <button type="button" id="nb-preview">키워드 미리보기</button>
         <button type="button" id="nb-generate" class="nb-primary">원고 생성</button>
       </div>
-      <p class="nb-note">‘통합 (블로그)’에서 X 상태인 키워드를 총검색량이 높은 순서로 선택합니다.</p>
+      <p class="nb-note">X이면서 미노출인 키워드를 총검색량 순으로 선택합니다. 부족하면 최근 발행일이 비어 있거나 오래된 키워드부터 채웁니다.</p>
       <ol id="nb-keywords" hidden></ol>
     </div>
     <div class="nb-card">
@@ -4621,14 +4621,18 @@ const naverBlogUI = (() => {
   };
   $('preview').onclick = () => perform(async () => {
     const result = await request('preview', keywordArgs());
+    const primary = result.rows.filter(row => row.primary !== false).length;
     $('keywords').replaceChildren(...result.rows.map(row => {
       const li = document.createElement('li');
       li.textContent = row.keyword + ' · ' + row.volume.toLocaleString('ko-KR')
+        + (row.primary === false ? ' · 보충 · ' + (row.published || '발행일 없음') : '')
         + (row.topic ? ' → ' + row.topic + ' (' + row.strengths_source + ')' : ' · 기존 방식으로 주제 선택');
       return li;
     }));
     $('keywords').hidden = !result.rows.length;
-    notice(result.available ? 'X 상태 키워드 ' + result.available + '개' : '이 업체에 X 상태 키워드가 없습니다. 순위표와 계정표의 ID를 확인하세요.');
+    notice(result.available
+      ? '선정 ' + result.rows.length + '개 · 우선 ' + primary + '개 · 보충 ' + (result.rows.length - primary) + '개'
+      : '이 업체에서 선택할 수 있는 키워드가 없습니다. 순위표와 계정표의 ID를 확인하세요.');
   });
   $('generate').onclick = () => perform(() => start('generate', keywordArgs()));
   $('postprocess').onclick = () => perform(async () => {
