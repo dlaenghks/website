@@ -1386,7 +1386,7 @@
  <form id="cl-schedule-form">
   <h3 id="cl-schedule-title">업로드 예약</h3>
   <label class="cl-field">발행 날짜 폴더<select id="cl-schedule-date" required></select></label>
-  <p class="cl-note">재작성 결과의 날짜 폴더 아래에 업체 폴더를 넣으세요. 숫자로 된 이미지완료 TXT를 찾아 한국 시간 오전 8시부터 10분 간격으로 예약합니다. 모든 글의 예약이 완료되면 폴더에 ‘(등록 완료)’가 붙고, 다음 예약 목록에서 빠집니다.</p>
+  <p class="cl-note">날짜 폴더 아래의 업체별 이미지완료 TXT를 한국 시간 오전 8시부터 10분 간격으로 예약합니다. ‘(등록 완료)’ 폴더에 새 글을 넣으면 기존 예약 시간을 피해 추가로 예약할 수 있습니다.</p>
   <p id="cl-schedule-error" class="cl-error" role="alert"></p>
   <div class="cl-actions"><button id="cl-schedule-cancel" type="button">취소</button><button id="cl-schedule-all" type="button">전체 진행</button><button id="cl-schedule-submit" class="cl-primary" type="submit">예약</button></div>
  </form>
@@ -5014,10 +5014,10 @@ const columnUI = (() => {
  };
  $('schedule-publish').onclick = () => perform(async () => {
   const {dates} = await api('schedule_dates');
-  if (!dates.length) throw new Error('재작성 결과에 오늘 이후의 날짜 폴더를 만드세요. 예: 261230');
-  const current = [...selected,path].map(name => name.match(/^재작성 결과\/([0-9]{6})(?:\/|$)/)?.[1])
+  if (!dates.length) throw new Error('예약할 날짜 폴더가 없습니다. 기존 등록 완료 폴더에 새 글을 넣거나 날짜 폴더를 만드세요.');
+  const current = [...selected,path].map(name => name.match(/^재작성 결과\/([^/]+)/)?.[1])
     .find(name => dates.some(date => date.name === name));
-  $('schedule-date').replaceChildren(...dates.map(date => new Option(date.date,date.name)));
+  $('schedule-date').replaceChildren(...dates.map(date => new Option(date.date + (date.completed ? ' · 추가 예약' : ''), date.name)));
   if (current) $('schedule-date').value = current;
   $('schedule-error').textContent = '';
   $('schedule-dialog').showModal();
@@ -5027,7 +5027,7 @@ const columnUI = (() => {
  async function reserveDates(all = false) {
   if (pending) return;
   const date = $('schedule-date').value;
-  const editingFolder = file?.match(/^재작성 결과\/([0-9]{6})\//)?.[1];
+  const editingFolder = file?.match(/^재작성 결과\/([^/]+)/)?.[1];
   if (dirty && (all ? [...$('schedule-date').options].some(option => option.value === editingFolder) : date === editingFolder)) {
    $('schedule-error').textContent = '편집 중인 파일을 저장한 뒤 예약하세요.';
    return;
@@ -5051,7 +5051,7 @@ const columnUI = (() => {
  $('schedule-form').onsubmit = event => { event.preventDefault(); reserveDates(); };
  $('schedule-all').onclick = () => {
   const count = $('schedule-date').options.length;
-  if (confirm('미완료 날짜 폴더 ' + count + '개의 원고를 일괄 예약할까요?')) reserveDates(true);
+  if (confirm('날짜 폴더 ' + count + '개에서 예약할 원고를 일괄 처리할까요?')) reserveDates(true);
  };
  $('import-blogs').onclick = () => {
   closeMore();
